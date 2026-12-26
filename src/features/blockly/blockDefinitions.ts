@@ -5,7 +5,7 @@ import type {
   Challenge,
   JointConfig,
 } from '../../types/domain';
-import { BLOCK_FIELDS, BLOCK_TYPES } from './blockConstants';
+import { BLOCK_FIELDS, BLOCK_TYPES, WAIT_STEP_MS } from './blockConstants';
 import { SERVO_LIMITS, servoJointLabel } from '../robot/servoMapping';
 import type { AppLocale } from '../preferences/localization';
 import { blocklyMessagePack, hcrBlockCopy } from './blocklyLocalization';
@@ -146,7 +146,7 @@ export function registerHcrBlocks(
       this.appendDummyInput()
         .appendField(copy.wait)
         .appendField(
-          new Blockly.FieldNumber(200, 0, 5_000, 100),
+          new Blockly.FieldNumber(200, 0, 5_000, WAIT_STEP_MS),
           BLOCK_FIELDS.duration,
         )
         .appendField('ms');

@@ -1,6 +1,6 @@
 import { BLOCK_FIELDS, BLOCK_TYPES } from '../../features/blockly/blockConstants';
 
-interface SerializedBlock {
+export interface SerializedBlock {
   type: string;
   id: string;
   x?: number;

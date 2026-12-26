@@ -203,6 +203,7 @@ export function InspectorPanel({
         <div className="servo-angle-grid">
           {SERVO_AXIS_ORDER.map((axis) => {
             const joint = jointByServoAxis.get(axis);
+            const label = axis === 'E' && joint ? joint.name : t(SERVO_AXIS_KEYS[axis]);
             return (
               <div
                 className={`servo-angle-cell ${
@@ -215,7 +216,7 @@ export function InspectorPanel({
                 <output data-testid={`servo-angle-${axis}`}>
                   {formatNumber(servoAngles[axis], 1)}°
                 </output>
-                <small>{t(SERVO_AXIS_KEYS[axis])}</small>
+                <small>{label}</small>
               </div>
             );
           })}

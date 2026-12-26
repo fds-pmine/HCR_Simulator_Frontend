@@ -76,9 +76,7 @@ export const SERVO_LIMITS: Readonly<
   Y: { minDeg: 0, maxDeg: 180, homeDeg: 90 },
   Z: { minDeg: 0, maxDeg: 180, homeDeg: 90 },
   B: { minDeg: 0, maxDeg: 180, homeDeg: 90 },
-  // The gripper. `E` is the one axis with a restricted throw, and v1 does not
-  // model opening and closing the scissors, so nothing drives it — the firmware
-  // parks it at home and it stays there.
+  // The gripper has a narrower travel range than the arm joints.
   E: { minDeg: 45, maxDeg: 100, homeDeg: 90 },
 };
 
@@ -90,9 +88,8 @@ export const SERVO_AXIS_ORDER: readonly ServoAxisId[] = ['X', 'Y', 'Z', 'B', 'E'
  * firmware and Electron bridge.
  *
  * Joint state for mapped joints is already stored in servo degrees, so this is
- * deliberately a name mapping rather than another geometric conversion. `E`
- * has no simulated joint in v1 and therefore remains at the firmware Home
- * value until cutter actuation is modelled.
+ * deliberately a name mapping rather than another geometric conversion.
+ * Axes with no mapped joint report their firmware Home value.
  */
 export function servoAnglesFromJointAngles(
   robotConfig: Challenge['robotConfig'],

@@ -18,6 +18,7 @@ import {
 } from '../features/preferences/researchPreferences';
 import { DataConsentDialog } from '../features/preferences/DataConsentDialog';
 import { ThemeToggle } from '../theme/ThemeToggle';
+import { mwcDanceDefinition } from '../data/challenges/mwcDance';
 
 interface HomeScreenProps {
   identity: PlayerIdentity;
@@ -27,6 +28,7 @@ interface HomeScreenProps {
   onLessons: () => void;
   onSolo: () => void;
   onVersus: () => void;
+  onDance: () => void;
 }
 
 export function HomeScreen({
@@ -37,6 +39,7 @@ export function HomeScreen({
   onLessons,
   onSolo,
   onVersus,
+  onDance,
 }: HomeScreenProps) {
   const [draft, setDraft] = useState(identity.displayName);
   const [researchEnabled, setResearchEnabled] = useState(
@@ -115,6 +118,10 @@ export function HomeScreen({
           <span className="mode-card__go">{t('play')}</span>
         </button>
       </div>
+
+      <button className="ghost-button" type="button" onClick={onDance}>
+        {mwcDanceDefinition.name}
+      </button>
 
       <footer className="home__foot">
         <label className="name-field">
