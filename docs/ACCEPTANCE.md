@@ -39,8 +39,8 @@
 - [x] Cutter Grid presents ten progressive lessons with at least twenty sections each, clear goals, executable examples, navigation within lessons, and an uninterrupted next-lesson entry, without exposing Servo mode.
 - [x] Grid tutorial E2E covers certified-path injection, step-by-step completion checks, V4 planning, Test replay, and final completion.
 - [x] Each of the eight Servo Angles Lessons has at least twenty sections; section 20 unlocks the next lesson only when an actual Test reaches 100 Completion.
-- [x] The `Grid → Servo Angles` tutorial verifies Grid Move, Servo mode switching, absolute-angle blocks, and retained Grid Workspace content in the actual Workbench. Hardware initial values and new blocks use Home 90°. Inspector X/Y/Z/B displays and updates current simulated servo angles, E is explicitly parked at 90°, and Electron Servo plans begin only with Home.
-- [x] `Cut to the Beat` opens with all 394 blocks and runs all 64 beats, closing the gripper on the 27 original contact beats. Step changes E from 90° to 71°, Reset restores 90°, and hardware controls are absent. The English LaTeX dance score compiles.
+- [x] The `Grid → Servo Angles` tutorial verifies Grid Move, Servo mode switching, absolute-angle blocks, and retained Grid Workspace content in the actual Workbench. X/Y/Z/B start at 90° and update live; E stays open at 50° after entry and Reset. Electron Servo plans begin with desktop Home.
+- [ ] On the physical arm, verify that desktop Home and hardware playback open the gripper and report X/Y/Z/B at 90° and E at 50°. Firmware startup still commands 90° on all axes.
 
 ## Cutter Grid global multi-branch IK repair
 

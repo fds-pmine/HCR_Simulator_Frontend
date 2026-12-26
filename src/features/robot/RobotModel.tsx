@@ -127,7 +127,6 @@ export function RobotModel({
                   scale={0.13}
                 />
                 <Tool
-                  engine={engine}
                   length={geometry.toolLength}
                   radius={geometry.toolRadius}
                 />
@@ -192,30 +191,9 @@ function Joint({
   );
 }
 
-function Tool({
-  engine,
-  length,
-  radius,
-}: {
-  engine: SimulationEngine;
-  length: number;
-  radius: number;
-}) {
+function Tool({ length, radius }: { length: number; radius: number }) {
   const COLORS = useRobotColours();
-  const leftJaw = useRef<Group>(null);
-  const rightJaw = useRef<Group>(null);
-  const gripper = engine.getChallenge().robotConfig.joints.find((joint) => joint.servo?.axis === 'E');
   const shaftLength = length - Math.min(radius * 0.3, length / 2);
-
-  useFrame(() => {
-    if (!gripper || !leftJaw.current || !rightJaw.current) return;
-    const angle = engine.robotController.getAngles()[gripper.id];
-    // MWC's visual model turns each finger 0.031 radians per servo degree.
-    const turn = (angle - gripper.minAngleDeg) * 0.031;
-    leftJaw.current.rotation.y = -turn;
-    rightJaw.current.rotation.y = turn;
-  });
-
   return (
     <group>
       <mesh
@@ -230,16 +208,12 @@ function Tool({
           roughness={0.25}
         />
       </mesh>
-      {/* The jaws are visual; the end-effector contact volume stays spherical. */}
+      {/* The open jaws are visual; the end-effector contact volume stays spherical. */}
       {[-1, 1].map((side) => (
-        <group
-          key={side}
-          ref={side < 0 ? leftJaw : rightJaw}
-          position={[length - radius * 0.4, 0, side * radius * 0.31]}
-        >
+        <group key={side} position={[length, 0, 0]}>
           <mesh
             castShadow
-            position={[radius * 0.1, 0, side * radius * 0.07]}
+            position={[-radius * 0.3, 0, side * radius * 0.38]}
             rotation={[0, -side * Math.PI / 5, 0]}
           >
             <boxGeometry args={[radius * 0.66, radius * 0.34, radius * 0.26]} />
@@ -247,7 +221,7 @@ function Tool({
           </mesh>
           <mesh
             castShadow
-            position={[radius * 0.62, 0, side * radius * 0.19]}
+            position={[radius * 0.22, 0, side * radius * 0.5]}
             rotation={[0, side * Math.PI / 12, 0]}
           >
             <boxGeometry args={[radius * 0.56, radius * 0.29, radius * 0.23]} />

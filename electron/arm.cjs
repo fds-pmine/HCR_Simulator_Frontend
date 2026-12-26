@@ -288,6 +288,17 @@ function home() {
   return request('/api/home')
 }
 
+/** Set the desktop Home pose without briefly driving the gripper to 90°. */
+function homeWithOpenGripper() {
+  return setAngles([
+    { axis: 'X', value: 90 },
+    { axis: 'Y', value: 90 },
+    { axis: 'Z', value: 90 },
+    { axis: 'B', value: 90 },
+    { axis: 'E', value: 50 }, // Vendor test opens E by 40° from 90°.
+  ])
+}
+
 function axisName(axis) {
   const name = String(axis ?? '').toUpperCase()
   if (!Object.hasOwn(AXES, name)) {
@@ -314,4 +325,5 @@ module.exports = {
   readWifi,
   setAngles,
   home,
+  homeWithOpenGripper,
 }

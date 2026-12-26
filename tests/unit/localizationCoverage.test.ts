@@ -63,10 +63,12 @@ describe('localization coverage', () => {
     expect(completeRouteBody).not.toContain('7');
   });
 
-  it.each(internationalLocales)('%s retains the all-90 hardware bridge contract', (locale) => {
-    for (const id of ['bridge-home-angle', 'bridge-telemetry', 'bridge-done']) {
+  it.each(internationalLocales)('%s teaches the desktop Home angles', (locale) => {
+    for (const id of ['bridge-home-angle', 'bridge-telemetry']) {
       const source = CONTROL_MODES_TUTORIAL_STEPS.find((step) => step.id === id)!;
-      expect(localizeTutorialStep(source, locale as AppLocale).body).toContain('90');
+      const { body } = localizeTutorialStep(source, locale as AppLocale);
+      expect(body).toContain('90°');
+      expect(body).toContain('50°');
     }
   });
 
@@ -76,7 +78,7 @@ describe('localization coverage', () => {
       'cutter-grid-repeat': ['500', '1', '20'],
       'cutter-grid-wait': ['0', '5000', '250', '1000'],
       'cutter-grid-compress': ['12', '6'],
-      'cutter-grid-certified-cut': ['9', '11', '90', '100'],
+      'cutter-grid-certified-cut': ['9', '11', '100'],
     };
 
     for (const [lessonId, values] of Object.entries(requiredValues)) {
@@ -95,7 +97,7 @@ describe('localization coverage', () => {
   it.each(internationalLocales)('%s retains Servo destinations and the scored target', (locale) => {
     for (const source of LESSONS) {
       const translated = localizeServoLesson(source, locale as AppLocale);
-      expect(translated.description).toContain('90');
+      expect(translated.description).toContain('Home');
       expect(translated.assessments.practicalPrompt).toContain('100');
       for (const { angleDeg } of source.solution) expect(translated.goal).toContain(String(angleDeg));
     }

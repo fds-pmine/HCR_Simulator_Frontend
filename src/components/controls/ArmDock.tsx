@@ -406,7 +406,7 @@ export function ArmDock({ challenge, mode, compile, cutterPlan }: ArmDockProps) 
 /** One line of progress, for whichever step shape is running. */
 function describeStep(step: ArmStep, waitLabel: string): string {
   if (step.type === 'home') {
-    return 'Home · X/Y/Z/B/E 90°';
+    return 'Home';
   }
   if (step.type === 'wait') {
     return `${waitLabel} ${step.durationMs}ms`;

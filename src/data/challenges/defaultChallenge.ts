@@ -14,8 +14,8 @@ export const defaultChallengeDefinition: ChallengeDefinition = {
     // "symmetric neat crop", which the arm cannot cut, and offered no way in —
     // so the honest reading of a low score was "this is broken", not "try
     // something else".
-    'Eleven voxels on the crown have to come off, and nothing else. Every ' +
-    'hardware motor starts at 90°. Sweep X · Base Yaw from 90° to 150° while ' +
+    'Eleven voxels on the crown have to come off, and nothing else. ' +
+    'Sweep X · Base Yaw from 90° to 150° while ' +
     'leaving Y, Z, B, and E at Home. Finish the Lessons if you want the motion ' +
     'broken down step by step.',
   robotConfig: {

@@ -52,7 +52,7 @@ describe('ArmDock V4 boundary', () => {
   it('shows the firmware angles and refreshes them after Home', async () => {
     const home = vi.fn(async () => ({
       ok: true as const,
-      value: { X: 90, Y: 90, Z: 90, B: 90, E: 90 },
+      value: { X: 90, Y: 90, Z: 90, B: 90, E: 50 },
     }));
     window.hcrArm = {
       available: true,
@@ -90,7 +90,7 @@ describe('ArmDock V4 boundary', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Home' }));
 
     await screen.findByText(
-      'SERVO ANGLES: X 90.0° · Y 90.0° · Z 90.0° · B 90.0° · E 90.0°',
+      'SERVO ANGLES: X 90.0° · Y 90.0° · Z 90.0° · B 90.0° · E 50.0°',
     );
     expect(home).toHaveBeenCalledOnce();
   });

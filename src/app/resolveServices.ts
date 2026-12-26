@@ -4,15 +4,7 @@ import { LocalSessionProvider } from '../services/local/LocalSessionProvider';
 import { LocalScoreProvider } from '../services/local/LocalScoreProvider';
 import { LocalUsageProvider } from '../services/local/LocalUsageProvider';
 import { createHttpServices, readBackendConfig } from '../services/http/config';
-import { mwcDanceDefinition } from '../data/challenges/mwcDance';
 import type { AppServices } from './servicesContext';
-
-export function createMwcDanceProviders(): Pick<AppServices, 'challengeProvider' | 'scoreProvider'> {
-  return {
-    challengeProvider: new LocalChallengeProvider([mwcDanceDefinition]),
-    scoreProvider: new LocalScoreProvider(),
-  };
-}
 
 function localServices(): AppServices {
   const challengeProvider = new LocalChallengeProvider();

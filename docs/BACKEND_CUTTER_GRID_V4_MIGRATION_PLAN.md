@@ -4,7 +4,7 @@
 
 - Frontend review baseline: `a45a832` (`origin/feat/cutter-grid-control`).
 - Backend review baseline: `54a8582` (`hcr-backend/main` pulled on 2026-08-25).
-- Firmware facts: the protocol travel for X/Y/Z/B is `0…180°`, and `/api/home` is `90°`; E is `45…100°`, also with home at `90°`.
+- Firmware travel is `0…180°` for X/Y/Z/B and `45…100°` for E. `/api/home` sets all five axes to `90°`.
 - Specification priority remains `HCR_Simulator_SPEC_v0.3.md > IMPLEMENTATION_PLAN.md > ACCEPTANCE.md`. Once physical measurements are confirmed, update the specifications together rather than changing fixtures alone.
 
 The latest backend already implements the Rust V4 Profile, planning interface, compact PTP, dynamic certification, actual sweeps, and structured errors; this plan no longer lists these existing capabilities as pending work. The remaining boundaries are CAT session wiring, authoritative V4 submissions, and physical mechanical calibration that has not yet been measured.
@@ -31,11 +31,11 @@ Three quantities are easily confused here:
 
 ## Correct Separation of Default Angles
 
-- `SERVO_LIMITS.*.homeDeg = 90` is the firmware centering command.
+- `SERVO_LIMITS` mirrors firmware Home at 90° for every axis. Desktop Home and the simulator use an open target of 50° for E.
 - `JointConfig.initialAngleDeg = 90` for every hardware-mapped joint represents the initial command value after servo power-on/Electron connection.
 - `JointConfig.initialAngleDeg = 90` is also the sole initial servo state for firmware Home, Challenge, Reset, and Electron connection; a second set of hidden initial angles is no longer maintained.
 - `servo.offsetDeg` / `direction` describe the safe geometric pose of the physical links at 90°; the current values are still simulation calibration values, and physical values must be confirmed through hardware measurements.
-- Every Servo run must first call firmware `/api/home` to return X/Y/Z/B/E to 90°; Electron no longer inserts hidden Challenge pose commands. The main-process sequencer rejects any plan that does not start with Home, and ArmDock retains its independent Home button.
+- Every hardware Servo run first sends the desktop Home pose through `/api/angles`. The main-process sequencer rejects plans that omit Home, and ArmDock uses the same pose for its Home button.
 
 ## Phase A — Physical Calibration (Requires Hardware Measurements)
 
@@ -45,7 +45,7 @@ Record the following data for each X/Y/Z/B axis, and synchronize it with the fro
 2. Geometric angle after increasing one axis by 30° from 90°, to determine `direction`;
 3. Minimum/maximum safe servo angles that avoid mechanical stops, wiring, and the head model;
 4. Photos/pose with all four axes at home, and the recommended safe centering sequence without the head;
-5. Verification that X/Y/Z/B/E all at 90° Home is itself a safe Challenge starting pose with the head model present.
+5. Verify that desktop Home (X/Y/Z/B at 90°, E open at 50°) is safe with the head model present.
 
 After measurement:
 

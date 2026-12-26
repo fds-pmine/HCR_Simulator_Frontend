@@ -279,7 +279,7 @@ test('demonstrates the live transition from Grid intent to Servo angles', async 
     Y: '90.0°',
     Z: '90.0°',
     B: '90.0°',
-    E: '90.0°',
+    E: '50.0°',
   })) {
     await expect(page.getByTestId(`servo-angle-${axis}`)).toHaveText(angle);
   }
@@ -302,10 +302,11 @@ test('demonstrates the live transition from Grid intent to Servo angles', async 
   await page.getByTestId('reset-button').click();
   await expect(page.getByTestId('simulation-status')).toHaveText('Idle');
   await expect(page.getByTestId('servo-angle-B')).toHaveText('90.0°');
+  await expect(page.getByTestId('servo-angle-E')).toHaveText('50.0°');
   await next.click();
 
   await expect(
-    tutorial.getByRole('heading', { name: 'Home is 90°; telemetry is live' }),
+    tutorial.getByRole('heading', { name: 'Home angles and live telemetry' }),
   ).toBeVisible();
   await expect(tutorial).toContainText('initializes to the firmware Home value of 90°');
   await next.click();

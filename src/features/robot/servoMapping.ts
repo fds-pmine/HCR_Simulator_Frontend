@@ -14,8 +14,8 @@ import type {
  *
  * Every angle a learner reads or types — block fields, joint limits, the
  * inspector — is the number the physical servo is commanded to, exactly as
- * `hcr-fw` defines it: 0–180°, home 90°. That was not true before. The
- * simulator used a signed, joint-centric convention (`baseYaw` −60…60°, home
+ * `hcr-fw` defines it. The simulator used to use a signed, joint-centric
+ * convention (`baseYaw` −60…60°, home
  * −45°), so the same arm pose had two different numbers depending on whether
  * you were looking at the game or at the arm, and neither one told you what the
  * other would do.
@@ -42,9 +42,8 @@ import type {
  *
  * Both describe how a servo was physically mounted, and neither can be read off
  * the source. `direction` is which way the output shaft turns relative to the
- * model; `offsetDeg` is the geometric pose the arm holds when every servo is at
- * its 90° home — which depends on how the horns were splined during assembly,
- * since the arm is built with all servos at 90° (`ESP8266/H.txt`).
+ * model; `offsetDeg` is the geometric angle the joint holds at its servo Home,
+ * which depends on how the horn was splined during assembly.
  *
  * The values shipped today are **placeholders** carried over from
  * `hcr-backend/docs/05-EMBEDDED.md` §3, where each `offsetDeg` was set to the
@@ -76,7 +75,6 @@ export const SERVO_LIMITS: Readonly<
   Y: { minDeg: 0, maxDeg: 180, homeDeg: 90 },
   Z: { minDeg: 0, maxDeg: 180, homeDeg: 90 },
   B: { minDeg: 0, maxDeg: 180, homeDeg: 90 },
-  // The gripper has a narrower travel range than the arm joints.
   E: { minDeg: 45, maxDeg: 100, homeDeg: 90 },
 };
 
@@ -89,7 +87,7 @@ export const SERVO_AXIS_ORDER: readonly ServoAxisId[] = ['X', 'Y', 'Z', 'B', 'E'
  *
  * Joint state for mapped joints is already stored in servo degrees, so this is
  * deliberately a name mapping rather than another geometric conversion.
- * Axes with no mapped joint report their firmware Home value.
+ * Challenges without a mapped E joint show the desktop's open target.
  */
 export function servoAnglesFromJointAngles(
   robotConfig: Challenge['robotConfig'],
@@ -98,6 +96,7 @@ export function servoAnglesFromJointAngles(
   const angles = Object.fromEntries(
     SERVO_AXIS_ORDER.map((axis) => [axis, SERVO_LIMITS[axis].homeDeg]),
   ) as Record<ServoAxisId, number>;
+  angles.E = 50; // Same open target as Electron's homeWithOpenGripper.
 
   for (const joint of robotConfig.joints) {
     if (!joint.servo) continue;
@@ -120,8 +119,8 @@ export function servoJointLabel(joint: JointConfig): string {
  * # Procedure, per axis
  *
  * 1. Home the arm, then read back what it holds:
- *    `curl "http://<arm>/api/angles?X=90&Y=90&Z=90&B=90"`
- * 2. With every servo at 90°, measure the geometric angle of the joint you are
+ *    `curl "http://<arm>/api/home"`
+ * 2. At Home, measure the geometric angle of the arm joint you are
  *    calibrating — the arm's own convention: 0° is the link pointing straight
  *    out along +X, positive is counter-clockwise. A protractor against the link
  *    is enough; this only has to be good to a degree or two. That is

@@ -11,5 +11,3 @@ export const BLOCK_FIELDS = {
   count: 'COUNT',
   body: 'DO',
 } as const;
-
-export const WAIT_STEP_MS = 100;

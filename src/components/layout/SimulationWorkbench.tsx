@@ -158,8 +158,6 @@ export interface SimulationWorkbenchProps {
   engine: SimulationEngine;
   /** Shown in the topbar instead of the offline badge. */
   modeLabel?: string;
-  /** The supplied program is a simulation example with no physical playback. */
-  simulationOnly?: boolean;
   onExit?: () => void;
   match?: WorkbenchMatch;
   tutorial?: WorkbenchTutorial;
@@ -176,7 +174,6 @@ export function SimulationWorkbench({
   challenge,
   engine,
   modeLabel,
-  simulationOnly = false,
   onExit,
   match,
   tutorial,
@@ -843,14 +840,12 @@ export function SimulationWorkbench({
           servo this arm does not have, and the dock says so with the measured
           error rather than hiding.
         */}
-        {simulationOnly ? null : (
-          <ArmDock
-            challenge={challenge}
-            mode={programmingMode}
-            compile={compile}
-            cutterPlan={async () => (await frozenCutterPlan())?.plan}
-          />
-        )}
+        <ArmDock
+          challenge={challenge}
+          mode={programmingMode}
+          compile={compile}
+          cutterPlan={async () => (await frozenCutterPlan())?.plan}
+        />
 
         {programmingMode === 'cutter-grid' && match ? (
           <>

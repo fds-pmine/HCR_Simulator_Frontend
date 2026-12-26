@@ -72,7 +72,7 @@ Do this on the actual machine, in the actual browser, on the PRACTICE build. It 
 
 1. Start the PRACTICE Vite (§1.3, terminal B). Open `http://localhost:5173`.
 2. Clear the consent screen. Home → **Solo Practice**.
-3. Confirm the header reads **1 · First Cut** and the description reads *"Every motor starts at 90°. One X-axis command makes the first cut."* (`lessons.ts:80-81`).
+3. Confirm the header reads **1 · First Cut** and the description reads *"Start at Home. One X-axis command makes the first cut."* (`lessons.ts:80-81`).
 4. Drag **one** `Set joint angle` block. Joint **X · Base Yaw**, angle **120**. Press **Test**.
 5. Confirm the Inspector reads exactly: **Source Blocks 1 · Executed Commands 1 · Estimated Duration 0.50s · Completion 100 · Program Efficiency 100 · Time 100 · FINAL SCORE 100.0**.
 6. **Write down the Current Voxels number.** It equals Target Voxels. Put that number on slide 14 and on the board tomorrow — it is the one figure in P1.1 you should read off a real machine rather than derive.
@@ -204,7 +204,7 @@ They missed class 1 entirely. **Do not try to catch them up on the Lessons track
 5. **Part 2.** They compete normally. **No handicap** — see P2.0, they are crewed with their partner instead.
 6. **Part 3.** They hold the pen on the Challenge Spec Sheet. Making the veteran explain is the whole point.
 
-**Done looks like:** by 0:35 each newcomer has finished the Control Modes tutorial and can state the Home pose (all five hardware axes at 90°) without looking.
+**Done looks like:** by 0:35 each newcomer has finished the Control Modes tutorial and can state the Home pose (X/Y/Z/B at 90°, E open at 50°) without looking.
 **Fallback:** if the tutorial stalls on either machine, drop it. Hand them §9.2 and put them straight on Solo Practice item 1, whose answer is one block: **X · Base Yaw = 120°**. They lose nothing Part 2 needs.
 
 ---
@@ -603,7 +603,7 @@ Everyone switches back to **`http://<IP>:5173`** (PRACTICE) at Break 2.
 > **Y · Shoulder** — leave at 90 today. 30–150°, 45°/s.
 > **Z · Elbow** — selects the **lower** working band. 17.5–162.5°, 60°/s.
 > **B · Wrist** — selects the **upper** working band. 0–180°, 75°/s.
-> **E** — the cutter. Parked at 90; actuation is not modelled.
+> **E** — the gripper. Desktop Home and the simulator use the 50° open target.
 > **Shoulder Roll** — simulation only. No servo, no lesson, no mapping.
 > Buttons: **Test** (instant score, no animation) · **Run** · **Step** · **Stop** (*clears the score*) · **Reset** · **Submit** (advances Solo Practice; sends your program in Versus).
 > Inspector: Current Voxels · Target Voxels · Source Blocks · Executed Commands · Estimated Duration · Completion · Program Efficiency · Time · FINAL SCORE.

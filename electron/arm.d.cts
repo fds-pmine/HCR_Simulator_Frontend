@@ -38,3 +38,4 @@ export declare function setAngles(
   moves: readonly { axis: string; value: number }[],
 ): Promise<Record<string, number>>;
 export declare function home(): Promise<Record<string, number>>;
+export declare function homeWithOpenGripper(): Promise<Record<string, number>>;

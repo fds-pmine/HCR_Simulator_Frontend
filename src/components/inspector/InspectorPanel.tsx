@@ -43,7 +43,7 @@ const STATUS_KEYS = {
 } as const;
 
 const SERVO_AXIS_KEYS = {
-  X: 'baseYaw', Y: 'shoulder', Z: 'elbow', B: 'wrist', E: 'cutterParked',
+  X: 'baseYaw', Y: 'shoulder', Z: 'elbow', B: 'wrist', E: 'gripperOpen',
 } as const;
 
 export function InspectorPanel({
@@ -203,14 +203,14 @@ export function InspectorPanel({
         <div className="servo-angle-grid">
           {SERVO_AXIS_ORDER.map((axis) => {
             const joint = jointByServoAxis.get(axis);
-            const label = axis === 'E' && joint ? joint.name : t(SERVO_AXIS_KEYS[axis]);
+            const label = t(SERVO_AXIS_KEYS[axis]);
             return (
               <div
                 className={`servo-angle-cell ${
                   joint?.id === snapshot.activeJointId ? 'is-active' : ''
                 }`}
                 key={axis}
-                title={joint ? `${axis} · ${joint.name}` : `${axis} · Cutter (parked)`}
+                title={`${axis} · ${joint?.name ?? label}`}
               >
                 <strong>{axis}</strong>
                 <output data-testid={`servo-angle-${axis}`}>

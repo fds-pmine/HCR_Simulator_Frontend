@@ -3,7 +3,7 @@ import { AlertTriangle, LoaderCircle, RotateCcw } from 'lucide-react';
 import type { Challenge } from '../types/domain';
 import { SimulationEngine } from '../features/simulation/SimulationEngine';
 import { SimulationWorkbench } from '../components/layout/SimulationWorkbench';
-import { useServices, type AppServices } from './servicesContext';
+import { useServices } from './servicesContext';
 import { useLocalization } from '../features/preferences/localization';
 
 interface WorkbenchBootstrapProps {
@@ -11,19 +11,14 @@ interface WorkbenchBootstrapProps {
   challengeId?: string;
   /** Return to the menu. Absent when the workbench is the whole app. */
   onExit?: () => void;
-  providers?: Pick<AppServices, 'challengeProvider' | 'scoreProvider'>;
-  simulationOnly?: boolean;
 }
 
 export function WorkbenchBootstrap({
   challengeId,
   onExit,
-  providers,
-  simulationOnly = false,
 }: WorkbenchBootstrapProps = {}) {
   const { t } = useLocalization();
-  const services = useServices();
-  const { challengeProvider, scoreProvider } = providers ?? services;
+  const { challengeProvider, scoreProvider } = useServices();
   const [challenge, setChallenge] = useState<Challenge>();
   const [error, setError] = useState<string>();
   const [retryToken, setRetryToken] = useState(0);
@@ -108,8 +103,7 @@ export function WorkbenchBootstrap({
     <SimulationWorkbench
       challenge={challenge}
       engine={engine}
-      modeLabel={simulationOnly ? t('local') : 'SOLO'}
-      simulationOnly={simulationOnly}
+      modeLabel="SOLO"
       {...(onExit ? { onExit } : {})}
     />
   );

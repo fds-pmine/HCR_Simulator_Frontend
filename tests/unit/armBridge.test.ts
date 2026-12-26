@@ -9,6 +9,7 @@ import type { Challenge } from '../../src/types/domain';
 import type { RobotCommand } from '../../src/features/blockly/programTypes';
 import { computeRobotPose, createInitialJointAngles } from '../../src/features/robot/kinematics';
 import { findRobotHeadCollision } from '../../src/features/robot/headCollision';
+import { SERVO_LIMITS } from '../../src/features/robot/servoMapping';
 
 /**
  * `electron/arm.cjs` runs in Electron's main process, but everything asserted
@@ -85,12 +86,11 @@ describe('buildArmPlan', () => {
     sourceBlockId: `block-${jointId}-${angleDeg}`,
   });
 
-  it('initializes every firmware servo at 90° with no hidden staging moves', () => {
+  it('starts at desktop Home with no extra staging moves', () => {
     const plan = buildArmPlan(challenge, []);
-    const mapped = challenge.robotConfig.joints.filter((joint) => joint.servo);
-    expect(mapped.map((joint) => joint.initialAngleDeg)).toEqual(
-      mapped.map(() => 90),
-    );
+    for (const { servo, initialAngleDeg } of challenge.robotConfig.joints) {
+      if (servo) expect(initialAngleDeg).toBe(SERVO_LIMITS[servo.axis].homeDeg);
+    }
     expect(plan.steps[0]).toEqual({
       type: 'home',
       durationMs: ARM_HOME_SETTLE_MS,
@@ -166,7 +166,7 @@ describe('buildArmPlan', () => {
     expect(plan.collision).toMatchObject({ jointId: 'baseYaw' });
   });
 
-  it('rejects a colliding firmware Home before building a runnable plan', () => {
+  it('rejects a colliding Home before building a runnable plan', () => {
     const invalid = structuredClone(challenge);
     invalid.voxelConfig.headCenter = computeRobotPose(
       challenge.robotConfig, createInitialJointAngles(challenge.robotConfig),
@@ -189,10 +189,10 @@ describe('buildArmPlan', () => {
     ]);
   });
 
-  it('refuses an Electron plan that bypasses the 90° hardware Home', () => {
+  it('refuses an Electron plan that bypasses Home', () => {
     expect(() => sequencer.validatePlan([
       { type: 'move', axis: 'X', value: 90, durationMs: 0 },
-    ])).toThrow(/must begin with firmware Home/);
+    ])).toThrow(/must begin with Home/);
   });
 
 });
@@ -232,7 +232,7 @@ describe('every simulator-legal program is also arm-legal', () => {
   });
 
   it('fits the longest possible program inside the sequencer step budget', () => {
-    // The prologue is exactly one firmware Home, followed by compiled commands.
+    // The prologue is exactly one desktop Home, followed by compiled commands.
     const worstCase = 1 + MAX_RUNTIME_COMMANDS;
 
     expect(worstCase).toBeLessThanOrEqual(sequencer.MAX_STEPS);

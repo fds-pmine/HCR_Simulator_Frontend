@@ -20,9 +20,6 @@ import {
   saveCompletedLesson,
 } from '../features/tutorial/lessonProgress';
 import { HomeScreen } from './HomeScreen';
-import { WorkbenchBootstrap } from './WorkbenchBootstrap';
-import { createMwcDanceProviders } from './resolveServices';
-import { mwcDanceDefinition } from '../data/challenges/mwcDance';
 import { useServices } from './servicesContext';
 
 type Screen =
@@ -33,13 +30,13 @@ type Screen =
   | 'tutorial-bridge'
   | 'lessons'
   | 'solo'
-  | 'versus'
-  | 'dance';
+  | 'versus';
 
 /**
  * Top-level screen router.
  *
- * A single piece of state is enough for screens without their own URLs.
+ * Deliberately not a routing library: there are four screens and no URLs to
+ * preserve, so a single piece of state is the whole requirement.
  */
 export function GameShell() {
   const { matchProvider } = useServices();
@@ -137,10 +134,6 @@ export function GameShell() {
     return <VersusRound identity={identity} onExit={goHome} />;
   }
 
-  if (screen === 'dance') {
-    return <MwcDanceRun onExit={goHome} />;
-  }
-
   return (
     <HomeScreen
       identity={identity}
@@ -150,19 +143,6 @@ export function GameShell() {
       onLessons={() => setScreen('lessons')}
       onSolo={() => setScreen('solo')}
       onVersus={() => setScreen('versus')}
-      onDance={() => setScreen('dance')}
-    />
-  );
-}
-
-function MwcDanceRun({ onExit }: { onExit: () => void }) {
-  const [providers] = useState(createMwcDanceProviders);
-  return (
-    <WorkbenchBootstrap
-      challengeId={mwcDanceDefinition.id}
-      onExit={onExit}
-      providers={providers}
-      simulationOnly
     />
   );
 }

@@ -164,10 +164,8 @@ const START_POSE_SETTLE_MS = 1500;
  * what keeps a later command from being sent while the previous move is still
  * in flight.
  *
- * The plan begins at the firmware's 90° Home and sends no hidden per-axis
- * staging commands. Every hardware-backed `initialAngleDeg` is therefore 90°,
- * exactly matching the state Electron establishes before the learner's first
- * command. The simulator uses that same all-90° state for Challenge and Reset.
+ * The plan begins at desktop Home: X/Y/Z/B use firmware Home at 90° and E
+ * is commanded open at 50°. Challenge and Reset use the same pose.
  */
 export function buildArmPlan(
   challenge: Challenge,
@@ -224,7 +222,7 @@ export function buildArmPlan(
   const controller = new RobotController(challenge.robotConfig, constrain);
   const initialCollision = constrain(controller.getPose());
   if (initialCollision) {
-    throw new ArmError(`Firmware Home collides with the simulated head: ${initialCollision.partLabel}. Nothing was sent.`);
+    throw new ArmError(`Home collides with the simulated head: ${initialCollision.partLabel}. Nothing was sent.`);
   }
   const executor = new ProgramExecutor(controller);
   executor.load(hardwareCommands);

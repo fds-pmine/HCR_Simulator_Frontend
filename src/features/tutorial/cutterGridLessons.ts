@@ -292,7 +292,7 @@ const CUTTER_GRID_LESSON_SEEDS: readonly CutterGridLessonSeed[] = [
       'The certified route combines X, Y, and Z moves to remove exactly eleven target voxels.',
       'Run, Test, and Step reuse the same frozen V4 plan and therefore must agree on the final cut.',
       'A 100 Completion result requires all target removals without changing the safety contract.',
-      'The Challenge safe initial pose is distinct from the hardware Home 90° pose used for connection.',
+      'The Challenge safe initial pose is distinct from the hardware Home pose.',
     ],
     activities: [
       'Trace every waypoint of the nine-block reference route.',

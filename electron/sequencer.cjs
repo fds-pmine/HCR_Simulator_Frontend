@@ -86,7 +86,7 @@ function validatePlan(plan) {
     throw new Error(`Step ${index + 1} has unknown type "${step?.type}".`)
   })
   if (steps[0].type !== 'home') {
-    throw new Error('Every arm program must begin with firmware Home (all axes at 90°).')
+    throw new Error('Every arm program must begin with Home.')
   }
   return steps
 }
@@ -137,7 +137,7 @@ async function run(plan, onProgress) {
       }
       onProgress?.({ phase: 'step', index, total: steps.length, step })
       if (step.type === 'home') {
-        await arm.home()
+        await arm.homeWithOpenGripper()
       } else if (step.type === 'move') {
         await arm.setAngles([{ axis: step.axis, value: step.value }])
       } else if (step.type === 'pose') {

@@ -5,9 +5,13 @@ import http from 'node:http';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import * as arm from '../../electron/arm.cjs';
 
 const require = createRequire(import.meta.url);
+// The sequencer must share the arm module whose address `serve` sets to loopback.
+const arm: typeof import('../../electron/arm.cjs') = require('../../electron/arm.cjs');
+const armSequencer: typeof import('../../electron/sequencer.cjs') = require('../../electron/sequencer.cjs');
+const { createEsp8266Handler }: { createEsp8266Handler: () => http.RequestListener } =
+  require('../../tools/simulate-esp8266.cjs');
 
 async function desktop(packaged = true, ownsLock = true) {
   const app = Object.assign(new EventEmitter(), {
@@ -34,7 +38,7 @@ async function desktop(packaged = true, ownsLock = true) {
     static getAllWindows() { return windows; }
   }
   const shell = { openExternal: vi.fn(() => Promise.resolve()) };
-  const device = { getAddress: vi.fn(), setAddress: vi.fn(), home: vi.fn() };
+  const device = { getAddress: vi.fn(), setAddress: vi.fn(), homeWithOpenGripper: vi.fn() };
   const sequencer = { isRunning: vi.fn(() => false), abort: vi.fn(), shutdown: vi.fn(() => Promise.resolve()) };
   const electron = {
     app, BrowserWindow: FakeWindow, shell,
@@ -100,11 +104,14 @@ describe('Electron trust boundary', () => {
 
   it('rejects Home and address changes during a run and aborts on reload or renderer loss', async () => {
     const { windows, handlers, sequencer, device } = await desktop();
+    expect(await handlers.get('arm:home')?.({})).toMatchObject({ ok: true });
+    expect(device.homeWithOpenGripper).toHaveBeenCalledOnce();
+    device.homeWithOpenGripper.mockClear();
     sequencer.isRunning.mockReturnValue(true);
     for (const channel of ['arm:home', 'arm:set-address']) {
       expect(await handlers.get(channel)?.({}, '192.168.4.2')).toMatchObject({ ok: false });
     }
-    expect(device.home).not.toHaveBeenCalled();
+    expect(device.homeWithOpenGripper).not.toHaveBeenCalled();
     expect(device.setAddress).not.toHaveBeenCalled();
     windows[0].webContents.emit('did-start-navigation', {}, 'hcr://app/index.html', false, true);
     windows[0].webContents.emit('render-process-gone');
@@ -129,6 +136,47 @@ async function serve(handler: http.RequestListener) {
 }
 
 describe('arm HTTP boundary', () => {
+  it('opens the gripper on desktop Home and playback against the ESP8266 simulator', async () => {
+    const handleDevice = createEsp8266Handler();
+    const paths: (string | undefined)[] = [];
+    const close = await serve((req, res) => {
+      paths.push(req.url);
+      handleDevice(req, res);
+    });
+    try {
+      const firmwareHome = { X: 90, Y: 90, Z: 90, B: 90, E: 90, Cmd: 0 };
+      const desktopHome = { ...firmwareHome, E: 50 };
+      const openPath = '/api/angles?X=90.0&Y=90.0&Z=90.0&B=90.0&E=50.0';
+      await expect(arm.health()).resolves.toEqual({ runtime: 'esp8266-http-simulator' });
+      await expect(arm.readAngles()).resolves.toEqual(firmwareHome);
+      await expect(arm.homeWithOpenGripper()).resolves.toEqual(desktopHome);
+      expect(paths.at(-1)).toBe(openPath);
+
+      await expect(arm.home()).resolves.toEqual(firmwareHome);
+      expect(paths.at(-1)).toBe('/api/home');
+      await expect(armSequencer.run([
+        { type: 'home', durationMs: 0 },
+        { type: 'move', axis: 'X', value: 120, durationMs: 0 },
+      ])).resolves.toEqual({ completed: 2, total: 2, aborted: false });
+      expect(paths.slice(-2)).toEqual([openPath, '/api/angles?X=120.0']);
+      await expect(arm.readAngles()).resolves.toEqual({ ...desktopHome, X: 120 });
+    } finally {
+      await close();
+    }
+  });
+
+  it('leaves all simulated axes unchanged after an invalid angle request', async () => {
+    const close = await serve(createEsp8266Handler());
+    try {
+      const url = `http://${arm.getAddress()}/api/angles`;
+      expect((await fetch(`${url}?x=120&e=44.9`, { method: 'POST' })).status).toBe(422);
+      expect((await fetch(`${url}?E=50.01`)).status).toBe(400);
+      await expect(arm.readAngles()).resolves.toMatchObject({ X: 90, E: 90 });
+    } finally {
+      await close();
+    }
+  });
+
   it('canonicalizes IPv4 octets before passing the address to Node', () => {
     expect(arm.parseAddress('010.010.010.010')).toEqual({ host: '10.10.10.10', port: 80 });
     expect(arm.parseAddress('192.168.4.09')).toEqual({ host: '192.168.4.9', port: 80 });

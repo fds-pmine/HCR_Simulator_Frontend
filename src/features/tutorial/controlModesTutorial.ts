@@ -61,13 +61,13 @@ export const CONTROL_MODES_TUTORIAL_STEPS: readonly ControlModesTutorialStep[] =
   },
   {
     id: 'bridge-home-angle',
-    title: 'Home is 90°; telemetry is live',
+    title: 'Home angles and live telemetry',
     body:
       'A new hardware-backed Servo block initializes to the firmware Home value ' +
-      'of 90°. Electron also homes X, Y, Z, B, and E to 90° before a run and ' +
-      'shows the arm’s reported values in the ARM panel. The Inspector does not ' +
-      'repeat five fixed 90° values: its X/Y/Z/B cells follow the rendered arm ' +
-      'live, while E stays parked at 90° until cutter actuation is modelled.',
+      'of 90° for X/Y/Z/B. Before a run, Electron sets those axes to 90° and ' +
+      'commands the gripper E open at 50°. The ARM panel shows the device’s ' +
+      'reported angles. In the Inspector, X/Y/Z/B follow the simulated arm ' +
+      'and E stays at the desktop’s open target of 50°.',
   },
   {
     id: 'bridge-telemetry',
@@ -77,7 +77,7 @@ export const CONTROL_MODES_TUTORIAL_STEPS: readonly ControlModesTutorialStep[] =
       'Electron sends to the arm. Grid ' +
       'coordinates show the cutter’s spatial destination. Together they explain ' +
       'what the planner solved and what the hardware would receive. On entry ' +
-      'and after Reset, all five hardware axes read 90°.',
+      'and after Reset, the Inspector shows X/Y/Z/B at 90° and E at 50°.',
   },
   {
     id: 'bridge-return-grid',
@@ -96,6 +96,6 @@ export const CONTROL_MODES_TUTORIAL_STEPS: readonly ControlModesTutorialStep[] =
     body:
       'Use Grid to teach and author cutter paths. Use Servo Angles to study ' +
       'joint behavior or drive compatible hardware commands. Safety limits and ' +
-      'the shared all-90° Home pose remain authoritative in both views.',
+      'the shared Home angles apply in both views.',
   },
 ];
