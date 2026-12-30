@@ -204,11 +204,7 @@ export function VersusRound({ identity, onExit }: VersusRoundProps) {
               : {}),
             programmingMode: choice.programmingMode,
             minSubmitIntervalMs: resubmitIntervalFor(choice.durationMs),
-            // Version 1: the catalog serves the latest, and a round pins the
-            // version so recalibration cannot move a score mid-round.
-            ...(choice.challengeId
-              ? { challengeRef: { challengeId: choice.challengeId, version: 1 } }
-              : {}),
+            ...(choice.challengeRef ? { challengeRef: choice.challengeRef } : {}),
           })
         }
         onJoin={(code) => void actions.join(code)}

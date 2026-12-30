@@ -134,6 +134,7 @@ export interface Challenge
 
 export interface ChallengeSummary {
   id: string;
+  version?: number;
   name: string;
   description: string;
 }

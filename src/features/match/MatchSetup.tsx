@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, Bot, LoaderCircle, Radio, Swords, Wifi, WifiOff } from 'lucide-react';
 import type { MatchProvider } from '../../services/contracts';
 import type { ChallengeSummary } from '../../types/domain';
-import type { CrewScoring, RankBy, RoundFormat } from '../../types/match';
+import type { CrewScoring, MatchChallengeRef, RankBy, RoundFormat } from '../../types/match';
 import {
   PROGRAMMING_MODES,
   type ProgrammingMode,
@@ -51,7 +51,7 @@ const FORMAT_DIAGRAM = {
 export interface HostChoice {
   durationMs: number;
   rankBy: RankBy;
-  challengeId?: string;
+  challengeRef?: MatchChallengeRef;
   format: RoundFormat;
   coopTarget?: number;
   crewScoring: CrewScoring;
@@ -91,6 +91,7 @@ export function MatchSetup({
   const [code, setCode] = useState('');
   const [challengeId, setChallengeId] = useState('');
   const [catalog, setCatalog] = useState<ChallengeSummary[]>([]);
+  const selected = catalog.find((item) => item.id === challengeId);
   const practice = kind === 'practice';
   const { challengeProvider } = useServices();
 
@@ -397,7 +398,9 @@ export function MatchSetup({
                 ...(format === 'coop' ? { coopTarget } : {}),
                 ...(relaySwapMs > 0 ? { relaySwapMs } : {}),
                 ...(autoAdvanceMs > 0 ? { autoAdvanceMs } : {}),
-                ...(challengeId ? { challengeId } : {}),
+                ...(selected
+                  ? { challengeRef: { challengeId: selected.id, version: selected.version ?? 1 } }
+                  : {}),
               })
             }
           >

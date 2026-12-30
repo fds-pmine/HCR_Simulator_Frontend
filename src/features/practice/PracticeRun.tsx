@@ -85,7 +85,7 @@ export function PracticeRun({ onExit }: PracticeRunProps) {
         // so the "next" challenge would open on the program that just solved
         // it.
         setChallenge(
-          withFreshCanvas(await challengeProvider.getChallenge(next.challengeId)),
+          withFreshCanvas(await challengeProvider.getChallenge(next.challengeId, next.challengeVersion)),
         );
       } catch (reason) {
         // A bank with nothing left to serve is a finish, not a fault.

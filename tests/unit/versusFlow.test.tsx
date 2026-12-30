@@ -157,6 +157,25 @@ describe('the editor a round is played in', () => {
     );
   });
 
+  it('pins the selected catalog version when opening a room', async () => {
+    const services = stubbedServices();
+    const catalog = await services.challengeProvider.listChallenges();
+    const selected = { ...catalog[0]!, version: 2 };
+    vi.spyOn(services.challengeProvider, 'listChallenges').mockResolvedValue([selected, ...catalog.slice(1)]);
+    const create = vi.spyOn(services.matchProvider, 'createMatch');
+    render(
+      <AppProviders services={services}>
+        <VersusRound identity={IDENTITY} onExit={() => {}} />
+      </AppProviders>,
+    );
+    fireEvent.change(await screen.findByRole('combobox'), { target: { value: selected.id } });
+    fireEvent.click(screen.getByRole('button', { name: /Open Room/ }));
+    await screen.findByTestId('room-code');
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({
+      challengeRef: { challengeId: selected.id, version: 2 },
+    }));
+  });
+
   it('pins a Cutter Grid room to a challenge that has a certified profile', async () => {
     const challenges = new LocalChallengeProvider();
     const provider = new LocalMatchProvider(challenges);

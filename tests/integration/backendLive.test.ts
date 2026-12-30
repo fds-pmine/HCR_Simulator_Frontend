@@ -146,12 +146,17 @@ describe('live backend', () => {
 
   it('replays gripper travel starting from desktop Home', async ({ skip }) => {
     if (!reachable) skip();
+    const catalog = new HttpChallengeProvider(client());
+    const shipped = (await catalog.listChallenges()).find((item) => item.id === SHIPPED);
+    expect(shipped?.version).toBe(2);
+    const legacy = await catalog.getChallenge(SHIPPED, 1);
+    expect(legacy.robotConfig.gripper).toBeUndefined();
     const result = await client().post<{
       status: string; metrics: { estimatedDurationMs: number };
     }>('/api/v1/submissions', {
       submissionId: `live-gripper-${Date.now()}`,
       challengeId: SHIPPED,
-      challengeVersion: 1,
+      challengeVersion: shipped?.version,
       program: {
         sourceBlockCount: 1,
         nodes: [

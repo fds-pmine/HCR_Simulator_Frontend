@@ -17,9 +17,10 @@ export class HttpChallengeProvider implements ChallengeProvider {
     return this.client.get<ChallengeSummary[]>('/api/v1/challenges');
   }
 
-  async getChallenge(id: string): Promise<Challenge> {
+  async getChallenge(id: string, version?: number): Promise<Challenge> {
+    const suffix = version === undefined ? '' : `/${encodeURIComponent(version)}`;
     const dto = await this.client.get<ChallengeDefinitionDto>(
-      `/api/v1/challenges/${encodeURIComponent(id)}`,
+      `/api/v1/challenges/${encodeURIComponent(id)}${suffix}`,
     );
     return challengeFromDto(dto);
   }

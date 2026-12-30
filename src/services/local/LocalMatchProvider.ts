@@ -255,7 +255,7 @@ export class LocalMatchProvider implements MatchProvider {
     }
     // Deadline before phase, so a player who missed it by a millisecond is told
     // that, rather than the technically-true-but-useless "wrong phase".
-    if (room.closesAt !== undefined && now >= room.closesAt) {
+    if (room.closesAt !== undefined && now > room.closesAt) {
       return refuse('after-deadline');
     }
     if (room.phase !== 'running') {
@@ -470,7 +470,7 @@ export class LocalMatchProvider implements MatchProvider {
     if (
       room.phase === 'running' &&
       room.closesAt !== undefined &&
-      now >= room.closesAt
+      now > room.closesAt
     ) {
       room.phase = 'results';
     }
