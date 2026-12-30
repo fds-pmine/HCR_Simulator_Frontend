@@ -19,6 +19,7 @@ import type {
 } from '../../features/cutter-grid/types';
 import {
   armCall,
+  ArmError,
   buildArmPlan,
   buildCutterArmEndpointPlan,
   isArmAvailable,
@@ -61,7 +62,7 @@ type Link =
   | { state: 'unknown' }
   | { state: 'checking' }
   | { state: 'ok'; runtime: string }
-  | { state: 'failed'; message: string };
+  | { state: 'failed' };
 
 /**
  * Connect to, and drive, the physical arm.
@@ -113,6 +114,7 @@ export function ArmDock({ challenge, mode, compile, cutterPlan }: ArmDockProps) 
     try {
       await action();
     } catch (caught) {
+      if (caught instanceof ArmError) setLink({ state: 'failed' });
       setError(caught instanceof Error ? caught.message : String(caught));
     } finally {
       setBusy(false);
@@ -122,6 +124,14 @@ export function ArmDock({ challenge, mode, compile, cutterPlan }: ArmDockProps) 
   if (!available) {
     return null;
   }
+
+  const locked = busy || running;
+  const connected = link.state === 'ok' && draft === address;
+
+  const editAddress = (value: string) => {
+    setDraft(value);
+    setLink({ state: 'unknown' });
+  };
 
   const handleSaveAddress = () =>
     void guard(async () => {
@@ -134,16 +144,10 @@ export function ArmDock({ challenge, mode, compile, cutterPlan }: ArmDockProps) 
   const handleCheck = () =>
     void guard(async () => {
       setLink({ state: 'checking' });
-      try {
-        const health = await armCall((bridge) => bridge.check());
-        const angles = await armCall((bridge) => bridge.readAngles());
-        setLink({ state: 'ok', runtime: health.runtime });
-        setHardwareAngles(angles);
-      } catch (caught) {
-        const message = caught instanceof Error ? caught.message : String(caught);
-        setLink({ state: 'failed', message });
-        throw caught;
-      }
+      const health = await armCall((bridge) => bridge.check());
+      const angles = await armCall((bridge) => bridge.readAngles());
+      setHardwareAngles(angles);
+      setLink({ state: 'ok', runtime: health.runtime });
     });
 
   /**
@@ -164,7 +168,7 @@ export function ArmDock({ challenge, mode, compile, cutterPlan }: ArmDockProps) 
         );
         return;
       }
-      setDraft(wifi.address);
+      editAddress(wifi.address);
     });
 
   const handleHome = () => void guard(async () => {
@@ -178,11 +182,11 @@ export function ArmDock({ challenge, mode, compile, cutterPlan }: ArmDockProps) 
       const result = await armCall((bridge) => bridge.run(steps));
       const angles = await armCall((bridge) => bridge.readAngles());
       setHardwareAngles(angles);
-      setProgress(undefined);
       if (result.aborted) {
         setError(`Stopped after ${result.completed} of ${result.total} steps.`);
       }
     } finally {
+      setProgress(undefined);
       setRunning(false);
     }
   };
@@ -277,19 +281,19 @@ export function ArmDock({ challenge, mode, compile, cutterPlan }: ArmDockProps) 
       {open ? (
         <div className="arm-dock__body">
           <label className="arm-dock__field">
-            <span>IP</span>
+            <span>IPv4 / *.local</span>
             <input
               type="text"
               value={draft}
               spellCheck={false}
-              placeholder="192.168.4.1"
-              onChange={(event) => setDraft(event.target.value)}
+              placeholder="192.168.4.1 / arm.local:80"
+              disabled={locked}
+              onChange={(event) => editAddress(event.target.value)}
               onKeyDown={(event) => {
-                if (event.key === 'Enter') {
+                if (event.key === 'Enter' && draft !== address) {
                   handleSaveAddress();
                 }
               }}
-              aria-label="IPv4"
             />
           </label>
 
@@ -298,7 +302,7 @@ export function ArmDock({ challenge, mode, compile, cutterPlan }: ArmDockProps) 
               type="button"
               className="control-button"
               onClick={handleSaveAddress}
-              disabled={busy || draft === address}
+              disabled={locked || draft === address}
             >
               {t('saveSettings')}
             </button>
@@ -306,31 +310,31 @@ export function ArmDock({ challenge, mode, compile, cutterPlan }: ArmDockProps) 
               type="button"
               className="control-button"
               onClick={handleCheck}
-              disabled={busy || draft !== address}
-              title="GET /health"
+              disabled={locked || !address || draft !== address}
+              title="GET /health · GET /api/angles"
             >
               {link.state === 'checking' ? (
                 <LoaderCircle className="spin" size={14} />
               ) : (
                 <Radio size={14} />
               )}
-              {t('test')}
+              {t('armConnect')}
             </button>
             <button
               type="button"
               className="control-button control-button--quiet"
               onClick={handleDiscover}
-              disabled={busy}
+              disabled={locked || draft !== address}
               title={t('search')}
             >
               {t('search')}
             </button>
           </div>
 
-          {link.state === 'ok' ? (
+          {connected ? (
             <>
               <p className="arm-dock__status arm-dock__status--ok">
-                {t('backendConnected')} · {link.runtime}
+                {t('armConnected')} · {link.runtime}
               </p>
               {hardwareAngles ? (
                 <p
@@ -348,7 +352,7 @@ export function ArmDock({ challenge, mode, compile, cutterPlan }: ArmDockProps) 
               type="button"
               className="control-button control-button--primary"
               onClick={handleSend}
-              disabled={busy || running || link.state !== 'ok'}
+              disabled={locked || !connected}
             >
               {running ? <LoaderCircle className="spin" size={14} /> : <Cable size={14} />}
               {t('submit')}
@@ -365,7 +369,7 @@ export function ArmDock({ challenge, mode, compile, cutterPlan }: ArmDockProps) 
               type="button"
               className="control-button control-button--quiet"
               onClick={handleHome}
-              disabled={busy || running}
+              disabled={locked || !connected}
             >
               <Home size={14} />
               Home

@@ -15,7 +15,7 @@ import { ProgramExecutor } from '../simulation/programExecutor';
 import { RobotController } from './RobotController';
 import { findRobotHeadCollision, type BlockedHeadCollision } from './headCollision';
 import { computeRobotPose, createInitialJointAngles } from './kinematics';
-import { assertServoRange } from './servoMapping';
+import { assertServoRange, servoJoints } from './servoMapping';
 
 /**
  * The renderer's view of the physical arm.
@@ -172,21 +172,26 @@ export function buildArmPlan(
   commands: readonly RobotCommand[],
 ): ArmPlan {
   const joints = new Map(
-    challenge.robotConfig.joints.map((joint) => [joint.id, joint]),
+    servoJoints(challenge.robotConfig).map((joint) => [joint.id, joint]),
   );
   const angles: Record<JointId, number> = {};
   const steps: ArmStep[] = [{ type: 'home', durationMs: ARM_HOME_SETTLE_MS }];
   const unsupported = new Map<JointId, UnsupportedJoint>();
 
-  for (const joint of challenge.robotConfig.joints) {
+  for (const joint of joints.values()) {
     assertServoRange(joint);
     angles[joint.id] = joint.initialAngleDeg;
   }
 
   // Match arm.formatAngle: safety must check what firmware receives.
-  const hardwareCommands = commands.map((command) => command.type === 'wait'
-    ? command
-    : { ...command, angleDeg: Number(command.angleDeg.toFixed(1)) });
+  const hardwareCommands = commands.map((command) => {
+    if (command.type === 'wait') return command;
+    const joint = joints.get(command.jointId);
+    if (joint && (command.angleDeg < joint.minAngleDeg || command.angleDeg > joint.maxAngleDeg)) {
+      throw new ArmError(`Angle ${command.angleDeg} is outside the range for "${joint.id}".`);
+    }
+    return { ...command, angleDeg: Math.round(command.angleDeg * 10) / 10 };
+  });
   for (const command of hardwareCommands) {
     if (command.type === 'wait') {
       steps.push({ type: 'wait', durationMs: command.durationMs });

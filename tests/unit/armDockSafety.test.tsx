@@ -21,7 +21,7 @@ function mockBridge() {
     setAddress: async (value) => ({ ok: true, value }),
     check: async () => ({ ok: true, value: { runtime: 'test' } }),
     discover: async () => ({ ok: true, value: { station: 'connected' } }),
-    readAngles: async () => ({ ok: true, value: {} }),
+    readAngles: async () => ({ ok: true, value: { X: 90, Y: 90, Z: 90, B: 90, E: 90 } }),
     home: async () => ({ ok: true, value: {} }),
     run,
     abort,
@@ -51,11 +51,36 @@ describe('ArmDock safety', () => {
     };
     render(<ArmDock challenge={challenge} mode="servo" compile={() => compiled} />);
     fireEvent.click(screen.getByRole('button', { name: 'ARM' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Test' }));
-    await screen.findByText(/BACKEND CONNECTED/);
+    await screen.findByDisplayValue('192.168.4.1');
+    fireEvent.click(screen.getByRole('button', { name: 'Connect' }));
+    await screen.findByText(/ARM CONNECTED/);
     fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(message);
     expect(run).not.toHaveBeenCalled();
+  });
+
+  it('requires a new connection after an address change or failed read', async () => {
+    mockBridge();
+    render(<ArmDock challenge={challenge} mode="servo" compile={() => undefined} />);
+    fireEvent.click(screen.getByRole('button', { name: 'ARM' }));
+    const ip = await screen.findByDisplayValue('192.168.4.1');
+    const connect = screen.getByRole('button', { name: 'Connect' });
+    const send = screen.getByRole('button', { name: 'Submit' });
+    const home = screen.getByRole('button', { name: 'Home' });
+    fireEvent.click(connect);
+    await screen.findByText(/ARM CONNECTED/);
+    expect(send).toBeEnabled();
+    fireEvent.change(ip, { target: { value: 'arm.local:8266' } });
+    expect(screen.queryByText(/ARM CONNECTED/)).toBeNull();
+    expect(send).toBeDisabled();
+    expect(home).toBeDisabled();
+    expect(connect).toBeDisabled();
+    await act(async () => { fireEvent.keyDown(ip, { key: 'Enter' }); });
+    window.hcrArm!.readAngles = async () => ({ ok: false, error: 'Missing E' });
+    fireEvent.click(connect);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Missing E');
+    expect(send).toBeDisabled();
+    expect(home).toBeDisabled();
   });
 
   it('lets a newly mounted renderer stop an existing main-process run', async () => {

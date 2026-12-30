@@ -303,7 +303,7 @@ Announce the ladder and run a visible countdown. **Do not read the answers out.*
 **Extensions — this is the real content for a fast class, and it is where class 1's spare hour goes:**
 
 - **E1 · Beat the reference on blocks.** Impossible on item 9; finding out *why* is the exercise. Prove in writing that no program can beat `programCost 1.25`.
-- **E2 · Use the joint nobody has used.** `Shoulder Roll` appears in no lesson and has no servo — five servos exist and none rolls the shoulder (`defaultChallenge.ts:36-47`). Report one finding about the swept path.
+- **E2 · Try the gripper.** Set `E · Gripper` to 95° and back to 50°. Compare the jaw opening, tool centre and elapsed time.
 - **E3 · Make `Repeat` earn its place.** Build a program where a `repeat` beats the flat equivalent. `sourceBlockCount` counts the repeat block itself (`programCompiler.ts:69-71`), so it must save more than it costs.
 - **E4 · Servo/geometric conversion.** Using `servoDeg = centerDeg + direction × (geometricDeg − offsetDeg)` (`src/features/robot/servoMapping.ts:33-34`) and `baseYaw`'s mapping `{ axis: 'X', centerDeg: 90, direction: 1, offsetDeg: −45 }` (`defaultChallenge.ts:34`), compute the geometric angle for servo 150°. The app never asks this anywhere.
 - **E5 · Re-derive item 8's 69.9 for item 5 and item 7.** Both are 87.5. Show why two different programs with different durations land on the same number. (Answer: both clamp Time at 100.)
@@ -497,7 +497,7 @@ Everyone switches back to **`http://<IP>:5173`** (PRACTICE) at Break 2.
 
 - **X1 · Break someone else's challenge.** Swap sheets. Find a *different* program that also scores 100 on their target. If you find one, their challenge has more than one answer — is that good or bad? Argue it.
 - **X2 · Design an anti-challenge.** Write a challenge where the naive one-block sweep scores *worse than doing nothing*. This is not hypothetical: the old shipped starter scored 84.65 against 89.21 for running nothing at all (`hairGenerator.ts:20-31`). Reproduce that failure mode deliberately and explain it.
-- **X3 · Write the missing lesson.** `wait` is never practised in Servo mode, `repeat` is never the answer to any servo lesson, and `Shoulder Roll` appears in none. Draft the 20-section outline that fixes one of those gaps.
+- **X3 · Write the missing lesson.** `wait` is never practised in Servo mode, `repeat` is never the answer to any servo lesson, and `E · Gripper` appears in no solution. Draft the 20-section outline that fixes one of those gaps.
 
 **Fallback:** if the app is unusable, this runs **entirely on paper** with no loss — steps 1, 2, 4, 5 and 6 need no computer. Step 3 becomes "state your prediction and mark it unverified."
 
@@ -603,8 +603,8 @@ Everyone switches back to **`http://<IP>:5173`** (PRACTICE) at Break 2.
 > **Y · Shoulder** — leave at 90 today. 30–150°, 45°/s.
 > **Z · Elbow** — selects the **lower** working band. 17.5–162.5°, 60°/s.
 > **B · Wrist** — selects the **upper** working band. 0–180°, 75°/s.
-> **E** — the gripper. Desktop Home and the simulator use the 50° open target.
-> **Shoulder Roll** — simulation only. No servo, no lesson, no mapping.
+> **E · Gripper** — 45–100°, 60°/s in simulation. Desktop Home opens it to 50°.
+> **Shoulder Roll** — Cutter Grid simulation only. No servo mapping.
 > Buttons: **Test** (instant score, no animation) · **Run** · **Step** · **Stop** (*clears the score*) · **Reset** · **Submit** (advances Solo Practice; sends your program in Versus).
 > Inspector: Current Voxels · Target Voxels · Source Blocks · Executed Commands · Estimated Duration · Completion · Program Efficiency · Time · FINAL SCORE.
 > The screen calls the main challenge **Crown Trim**. The host's dropdown calls it **Neat Short Haircut**. Same thing.

@@ -65,7 +65,7 @@ Developer ID identity, notarization ticket, and Gatekeeper trust checks are not 
 
 Download the `.dmg` or `.zip` for your architecture, place **HCR Simulator.app** in Applications, and open it. If macOS says it cannot verify the developer and you have confirmed that the source is trustworthy, after attempting to open it go to **System Settings → Privacy & Security → Open Anyway**, then confirm opening. Follow [Apple's instructions for opening apps](https://support.apple.com/en-us/102445); organization-managed Macs may restrict this action.
 
-Users still need to grant **Local Network** permission when connecting to the arm for the first time. `NSLocalNetworkUsageDescription` explains its purpose. Passing signature integrity verification does not mean the original `EHOSTUNREACH` is fixed; after installing the new build, you still need to verify Test in the ARM panel on the actual device.
+Users still need to grant **Local Network** permission when connecting to the arm for the first time. `NSLocalNetworkUsageDescription` explains its purpose. Passing signature integrity verification does not mean the original `EHOSTUNREACH` is fixed; after installing the new build, you still need to verify Connect in the ARM panel on the actual device.
 
 ### 3. Re-signing on your own Mac (optional)
 

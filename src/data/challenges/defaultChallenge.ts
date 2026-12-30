@@ -1,3 +1,4 @@
+import { GRIPPER_OPEN_DEG, SERVO_LIMITS } from '../../features/robot/servoMapping';
 import { generateDefaultHairstyles } from '../../features/voxel/hairGenerator';
 import type { ChallengeDefinition } from '../../types/domain';
 import { starterWorkspaceState } from './starterWorkspace';
@@ -81,6 +82,16 @@ export const defaultChallengeDefinition: ChallengeDefinition = {
         servo: { axis: 'B', centerDeg: 90, direction: 1, offsetDeg: -80 },
       },
     ],
+    gripper: {
+      id: 'gripper',
+      name: 'Gripper',
+      axis: 'y',
+      minAngleDeg: SERVO_LIMITS.E.minDeg,
+      maxAngleDeg: SERVO_LIMITS.E.maxDeg,
+      initialAngleDeg: GRIPPER_OPEN_DEG,
+      speedDegPerSec: 60,
+      servo: { axis: 'E', centerDeg: SERVO_LIMITS.E.homeDeg, direction: 1, offsetDeg: 0 },
+    },
     geometry: {
       basePosition: [0, 0, 0],
       shoulderHeight: 0.4,

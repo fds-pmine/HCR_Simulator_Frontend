@@ -149,6 +149,7 @@ describe('arm HTTP boundary', () => {
       const openPath = '/api/angles?X=90.0&Y=90.0&Z=90.0&B=90.0&E=50.0';
       await expect(arm.health()).resolves.toEqual({ runtime: 'esp8266-http-simulator' });
       await expect(arm.readAngles()).resolves.toEqual(firmwareHome);
+      expect(paths).toEqual(['/health', '/api/angles']);
       await expect(arm.homeWithOpenGripper()).resolves.toEqual(desktopHome);
       expect(paths.at(-1)).toBe(openPath);
 
@@ -157,9 +158,43 @@ describe('arm HTTP boundary', () => {
       await expect(armSequencer.run([
         { type: 'home', durationMs: 0 },
         { type: 'move', axis: 'X', value: 120, durationMs: 0 },
-      ])).resolves.toEqual({ completed: 2, total: 2, aborted: false });
-      expect(paths.slice(-2)).toEqual([openPath, '/api/angles?X=120.0']);
-      await expect(arm.readAngles()).resolves.toEqual({ ...desktopHome, X: 120 });
+        { type: 'move', axis: 'E', value: 82.5, durationMs: 0 },
+      ])).resolves.toEqual({ completed: 3, total: 3, aborted: false });
+      expect(paths.slice(-3)).toEqual([openPath, '/api/angles?X=120.0', '/api/angles?E=82.5']);
+      await expect(arm.readAngles()).resolves.toEqual({ ...desktopHome, X: 120, E: 82.5 });
+    } finally {
+      await close();
+    }
+  });
+
+  it('accepts legacy angle strings but rejects missing or invalid gripper reports', async () => {
+    const body = { x: '90.0', y: '90.0', z: '90.0', b: '90.0', e: '82.5' };
+    const close = await serve((_req, res) => res.end(JSON.stringify(body)));
+    try {
+      await expect(arm.readAngles()).resolves.toMatchObject({ X: 90, E: 82.5 });
+      for (const e of ['', null, undefined, 'abc', 44.9, 100.1]) {
+        Object.assign(body, { e });
+        await expect(arm.readAngles()).rejects.toThrow(/valid angle for E/);
+      }
+    } finally {
+      await close();
+    }
+  });
+
+  it('stops playback if a 200 reply does not confirm the E command', async () => {
+    const paths: (string | undefined)[] = [];
+    const close = await serve((req, res) => {
+      paths.push(req.url);
+      res.end('{"X":90.0,"Y":90.0,"Z":90.0,"B":90.0,"E":50.0,"Cmd":0}');
+    });
+    try {
+      await expect(armSequencer.run([
+        { type: 'home', durationMs: 0 },
+        { type: 'move', axis: 'E', value: 82.5, durationMs: 0 },
+        { type: 'move', axis: 'X', value: 120, durationMs: 0 },
+      ])).rejects.toThrow(/confirm.*E/);
+      expect(paths).toHaveLength(2);
+      expect(paths.at(-1)).toBe('/api/angles?E=82.5');
     } finally {
       await close();
     }
@@ -171,6 +206,7 @@ describe('arm HTTP boundary', () => {
       const url = `http://${arm.getAddress()}/api/angles`;
       expect((await fetch(`${url}?x=120&e=44.9`, { method: 'POST' })).status).toBe(422);
       expect((await fetch(`${url}?E=50.01`)).status).toBe(400);
+      expect((await fetch(`${url}?X=190&E=1.01`)).status).toBe(400);
       await expect(arm.readAngles()).resolves.toMatchObject({ X: 90, E: 90 });
     } finally {
       await close();

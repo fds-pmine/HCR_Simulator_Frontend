@@ -116,13 +116,25 @@ describe('challenge validation', () => {
     },
   );
 
-  it('requires every hardware-backed joint to initialize at firmware Home', () => {
+  it('requires each servo to initialize at desktop Home', () => {
     const invalidHome = cloneDefinition();
     invalidHome.robotConfig.joints[0].initialAngleDeg = 45;
 
     expect(() => validateChallengeDefinition(invalidHome)).toThrow(
       'must initialize servo X at its 90° firmware Home',
     );
+    const closed = cloneDefinition();
+    closed.robotConfig.gripper!.initialAngleDeg = 90;
+    expect(() => validateChallengeDefinition(closed)).toThrow(/50° desktop Home/);
+  });
+
+  it('rejects a miswired gripper or duplicate motor', () => {
+    const miswired = cloneDefinition();
+    miswired.robotConfig.gripper!.servo!.axis = 'B';
+    expect(() => validateChallengeDefinition(miswired)).toThrow(/gripper must use servo E/);
+    const duplicate = cloneDefinition();
+    duplicate.robotConfig.joints[0].servo!.axis = 'Y';
+    expect(() => validateChallengeDefinition(duplicate)).toThrow(/Duplicate servo axis/);
   });
 
   it('rejects duplicate joints and target voxels outside initial hair', () => {

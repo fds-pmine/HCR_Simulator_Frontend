@@ -99,10 +99,7 @@ test.describe('HCR Simulator workbench', () => {
       'B',
       'E',
     ]);
-    await expect(page.locator('.joint-row')).toHaveCount(1);
-    await expect(page.locator('.joint-row strong')).toHaveText([
-      'Shoulder Roll',
-    ]);
+    await expect(page.locator('.joint-row')).toHaveCount(0);
     // Every mode now opens blank — a prefilled workspace is a partial answer.
     // So each test builds the program it needs, the same way a learner does.
     await expect(page.locator('.blocklyBlockCanvas .blocklyDraggable')).toHaveCount(0);
@@ -169,19 +166,33 @@ test.describe('HCR Simulator workbench', () => {
   /**
    * Long enough to catch mid-flight.
    *
-   * A lesson's own solution is a single 30° sweep that finishes in half a
-   * second, which is too fast to pause, step or stop against.
+    * Allow time for the lock and pause checks even at 2× preview speed with
+    * software WebGL. Repeat safe sweeps before moving the other joints.
    */
   const LONG_PROGRAM = [
     { id: 'long-base-out', jointId: 'baseYaw', angleDeg: 30 },
     { id: 'long-base-back', jointId: 'baseYaw', angleDeg: 150 },
+    { id: 'long-return', jointId: 'baseYaw', angleDeg: 30 },
+    { id: 'long-sweep', jointId: 'baseYaw', angleDeg: 150 },
+    { id: 'long-grip', jointId: 'gripper', angleDeg: 100 },
+    { id: 'long-release', jointId: 'gripper', angleDeg: 50 },
     { id: 'long-shoulder', jointId: 'shoulder', angleDeg: 150 },
     { id: 'long-elbow', jointId: 'elbow', angleDeg: 17.5 },
   ];
 
-  /** Rolling the shoulder to its limit drives the End Effector into the head. */
+  test('runs an E command and resets the gripper open', async ({ page }) => {
+    await seedServoProgram(page, [{ id: 'grip', jointId: 'gripper', angleDeg: 92.5 }]);
+    await expect(page.getByTestId('servo-angle-E')).toHaveText('50.0°');
+    await page.getByTestId('run-button').click();
+    await expect(page.getByTestId('servo-angle-E')).toHaveText('92.5°');
+    await expect(page.getByTestId('servo-angle-X')).toHaveText('90.0°');
+    await page.getByTestId('reset-button').click();
+    await expect(page.getByTestId('servo-angle-E')).toHaveText('50.0°');
+  });
+
   const COLLIDING_PROGRAM = [
-    { id: 'reckless-roll', jointId: 'shoulderRoll', angleDeg: -45 },
+    { id: 'face-head', jointId: 'baseYaw', angleDeg: 135 },
+    { id: 'reckless-shoulder', jointId: 'shoulder', angleDeg: 30 },
   ];
 
   test('blocks a head collision at the last safe pose without scoring', async ({
@@ -195,13 +206,13 @@ test.describe('HCR Simulator workbench', () => {
       'Error',
       { timeout: 15_000 },
     );
-    await expect(page.getByRole('alert')).toContainText('shoulderRoll');
+    await expect(page.getByRole('alert')).toContainText('shoulder');
     await expect(page.getByRole('alert')).toContainText('contact the head');
     // The offending block is highlighted rather than named: its Blockly id is
     // an internal string a learner cannot act on.
     await expect(page.locator('.blocklyHighlighted')).toHaveCount(1);
     await expect(page.getByTestId('executed-command-count')).toHaveText(
-      '0',
+      '1',
     );
     await expect(page.getByTestId('final-score')).toHaveCount(0);
     await expect(page.locator('.blocklyHighlighted')).toHaveCount(1);
@@ -271,7 +282,7 @@ test.describe('HCR Simulator workbench', () => {
       { timeout: 15_000 },
     );
     await expect(page.getByTestId('executed-command-count')).toHaveText(
-      '4',
+      String(LONG_PROGRAM.length),
     );
     await expect(page.getByTestId('final-score')).toBeVisible();
     await expect(page.getByTestId('simulator-canvas')).toHaveAttribute(
@@ -511,7 +522,7 @@ async function expectReadableFontSizes(
   const selectors = [
     '.panel-header span',
     '.panel-header strong',
-    '.joint-row strong',
+    '.servo-angle-cell strong',
     '.metric-card span',
     '.control-button',
     '.blocklyToolboxCategoryLabel',

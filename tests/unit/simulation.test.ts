@@ -201,6 +201,21 @@ describe('robot kinematics', () => {
 });
 
 describe('RobotController', () => {
+  it('moves the gripper without rotating an arm link and resets it open', () => {
+    const controller = new RobotController(defaultChallenge.robotConfig);
+    const start = controller.getPose();
+    expect(controller.getAngles().gripper).toBe(50);
+    controller.beginMove('gripper', 80);
+    controller.advanceMove(250);
+    expect(controller.getAngles().gripper).toBe(65);
+    controller.advanceMove(250);
+    expect(controller.getAngles().gripper).toBe(80);
+    expect(controller.getPose()).toEqual(start);
+    controller.reset();
+    expect(controller.getAngles().gripper).toBe(50);
+    expect(() => controller.beginMove('shoulderRoll', 15)).toThrow(/Unknown joint/);
+  });
+
   it('interpolates linearly at the configured joint speed', () => {
     const controller = new RobotController(defaultChallenge.robotConfig);
     // Shoulder starts at firmware Home 90° and runs at 45°/s, so 135° is 1s.
@@ -221,9 +236,9 @@ describe('RobotController', () => {
     controller.advanceMove(1_000);
     controller.reset();
 
-    expect(controller.getAngles()).toEqual(
-      createInitialJointAngles(defaultChallenge.robotConfig),
-    );
+    expect(controller.getAngles()).toEqual({
+      ...createInitialJointAngles(defaultChallenge.robotConfig), gripper: 50,
+    });
   });
 });
 
@@ -410,9 +425,9 @@ describe('SimulationEngine', () => {
 
     engine.reset();
     expect(engine.getSnapshot().status).toBe('idle');
-    expect(engine.getSnapshot().jointAngles).toEqual(
-      createInitialJointAngles(defaultChallenge.robotConfig),
-    );
+    expect(engine.getSnapshot().jointAngles).toEqual({
+      ...createInitialJointAngles(defaultChallenge.robotConfig), gripper: 50,
+    });
   });
 
   it('finds the same safe collision boundary for small and large frames', () => {
@@ -546,9 +561,9 @@ describe('SimulationEngine', () => {
     expect(snapshot.hairVoxels).toEqual(
       new Set(challenge.initialHair.voxels),
     );
-    expect(snapshot.jointAngles).toEqual(
-      createInitialJointAngles(challenge.robotConfig),
-    );
+    expect(snapshot.jointAngles).toEqual({
+      ...createInitialJointAngles(challenge.robotConfig), gripper: 50,
+    });
     expect(snapshot.metrics.executedCommandCount).toBe(0);
   });
 });

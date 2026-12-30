@@ -54,11 +54,14 @@ function createEsp8266Handler() {
       if (!angleSyntax.test(rawAngle) || value > 3276.7) {
         return reply(res, 400, 'invalid angle\n');
       }
+      updates[axis] = value;
+    }
+    // The gateway parses every known angle before checking travel limits.
+    for (const [axis, value] of Object.entries(updates)) {
       const [min, max] = limits[axis];
       if (value < min || value > max) {
         return reply(res, 422, 'angle outside axis limits\n');
       }
-      updates[axis] = value;
     }
     Object.assign(angles, updates);
     return reply(res, 200, angles);

@@ -39,7 +39,7 @@
 - [x] Cutter Grid presents ten progressive lessons with at least twenty sections each, clear goals, executable examples, navigation within lessons, and an uninterrupted next-lesson entry, without exposing Servo mode.
 - [x] Grid tutorial E2E covers certified-path injection, step-by-step completion checks, V4 planning, Test replay, and final completion.
 - [x] Each of the eight Servo Angles Lessons has at least twenty sections; section 20 unlocks the next lesson only when an actual Test reaches 100 Completion.
-- [x] The `Grid → Servo Angles` tutorial verifies Grid Move, Servo mode switching, absolute-angle blocks, and retained Grid Workspace content in the actual Workbench. X/Y/Z/B start at 90° and update live; E stays open at 50° after entry and Reset. Electron Servo plans begin with desktop Home.
+- [x] The `Grid → Servo Angles` tutorial verifies Grid Move, Servo mode switching, absolute-angle blocks, and retained Grid Workspace content in the actual Workbench. X/Y/Z/B start at 90° and E at 50° after entry and Reset. Electron Servo plans begin with desktop Home.
 - [ ] On the physical arm, verify that desktop Home and hardware playback open the gripper and report X/Y/Z/B at 90° and E at 50°. Firmware startup still commands 90° on all axes.
 
 ## Cutter Grid global multi-branch IK repair
@@ -116,7 +116,7 @@ Phase exit: P1 delivers only contracts and failure tests; it does not enable HTT
 - [x] Document first-open approval, local-network permission, and optional local re-signing steps, explaining that ad-hoc signing provides no Apple notarization and permission identity may change with updates.
 - [x] Locally validate workflow YAML, Bash, the custom hook, entitlements plist, and configuration schema. The actual arm64 package passes complete signature and Electron executable Node-mode startup checks. The user re-signing command preserves JIT/framework-loading permissions and passes the same checks. Packaging validation used local Electron 33.4.11; the GitHub download flow and x64 installer were not verified.
 - [ ] Run the free-signing build on GitHub and verify x64 and arm64 artifacts.
-- [ ] Install the new build, grant Local Network permission, and retry Test in the ARM panel. Signature checks are not evidence that a connection failure has been fixed.
+- [ ] Install the new build, grant Local Network permission, and retry Connect in the ARM panel. Signature checks are not evidence that a connection failure has been fixed.
 
 ## Audit security remediation (2026-10-13)
 
@@ -154,16 +154,16 @@ Governance status: the user specified **Human-Led**. Substantive AI-written secu
 
 - [x] User-visible copy in Challenges, Blockly, the workbench, logs, error/fallback screens, and accessibility labels is English, with automated coverage of key paths.
 - [x] The Challenge uses `Neat Short Haircut`, the initial hairstyle uses `Thick Cap Initial Hairstyle`, and the target hairstyle uses `Symmetric Neat Crop`.
-- [x] The five joints are displayed as `Base Yaw`, `Shoulder Roll`, `Shoulder`, `Elbow`, and `Wrist`, preserving internal Joint IDs, Blockly fields, and Program IR.
+- [x] Servo Angles offers `X · Base Yaw`, `Y · Shoulder`, `Z · Elbow`, `B · Wrist`, and `E · Gripper` in firmware order. Shoulder Roll is Grid-only.
 
 ## P0 end-to-end flow
 
 - [x] Local Challenges load through a Provider.
 - [x] Blockly displays a preset editable program and compiles it to Program IR.
 - [x] The Workspace contains exactly one top-level program stack; execution uses neither the JavaScript Generator nor `eval`.
-- [x] The five-joint arm executes absolute angles and Wait in `baseYaw → shoulderRoll → shoulder → elbow → wrist` order.
-- [x] Blockly and Inspector display the fifth joint dynamically from the Challenge.
-- [x] The example program includes nonzero `shoulderRoll`, completes naturally and safely, and actually removes voxels.
+- [x] The five motors execute absolute angles and Wait in program order.
+- [x] E accepts 45°–100° and updates the live angle and jaw opening without moving the tool centre.
+- [x] The example X sweep completes safely and removes eleven voxels.
 - [x] When the end effector sweeps across Hair Voxels, the logical set and rendered view delete them together.
 - [x] Run resets automatically; Reset restores hair, joints, metrics, and logs.
 - [x] Stop preserves the scene without generating an official score.

@@ -66,14 +66,14 @@ export const CONTROL_MODES_TUTORIAL_STEPS: readonly ControlModesTutorialStep[] =
       'A new hardware-backed Servo block initializes to the firmware Home value ' +
       'of 90° for X/Y/Z/B. Before a run, Electron sets those axes to 90° and ' +
       'commands the gripper E open at 50°. The ARM panel shows the device’s ' +
-      'reported angles. In the Inspector, X/Y/Z/B follow the simulated arm ' +
-      'and E stays at the desktop’s open target of 50°.',
+      'reported angles. The Inspector follows all five simulated axes. ' +
+      'Set E · Gripper to any angle from 45° to 100° to adjust the jaws.',
   },
   {
     id: 'bridge-telemetry',
     title: 'Use telemetry to connect both views',
     body:
-      'Servo telemetry uses the same X/Y/Z/B names and absolute degrees that ' +
+      'Servo telemetry uses the same X/Y/Z/B/E names and absolute degrees that ' +
       'Electron sends to the arm. Grid ' +
       'coordinates show the cutter’s spatial destination. Together they explain ' +
       'what the planner solved and what the hardware would receive. On entry ' +

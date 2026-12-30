@@ -36,7 +36,7 @@ function setJoint(
   );
 }
 
-// Every mapped motor begins at 90°. The starter changes only X so its visible
+// The starter changes only X from desktop Home so its visible
 // block, live telemetry, rendered movement, and hardware command all agree.
 const starterProgram = setJoint(
   'starter-base-sweep',

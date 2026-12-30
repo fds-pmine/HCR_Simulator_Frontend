@@ -71,9 +71,7 @@ function validatePlan(plan) {
       const seen = new Set()
       const moves = step.moves.map((move) => {
         const axis = arm.axisName(move?.axis)
-        // The firmware applies duplicate keys in query order, so the last one
-        // would silently win. Refusing is better than a pose that means
-        // something other than it reads.
+        // Firmware takes only the first occurrence of each axis.
         if (seen.has(axis)) {
           throw new Error(`Step ${index + 1} names axis ${axis} twice.`)
         }

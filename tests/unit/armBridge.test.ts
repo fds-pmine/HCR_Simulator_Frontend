@@ -9,7 +9,7 @@ import type { Challenge } from '../../src/types/domain';
 import type { RobotCommand } from '../../src/features/blockly/programTypes';
 import { computeRobotPose, createInitialJointAngles } from '../../src/features/robot/kinematics';
 import { findRobotHeadCollision } from '../../src/features/robot/headCollision';
-import { SERVO_LIMITS } from '../../src/features/robot/servoMapping';
+import { servoJoints } from '../../src/features/robot/servoMapping';
 
 /**
  * `electron/arm.cjs` runs in Electron's main process, but everything asserted
@@ -35,14 +35,18 @@ describe('arm address validation', () => {
     expect(arm.parseAddress('127.0.0.1')).toEqual({ host: '127.0.0.1', port: 80 });
   });
 
-  it('refuses public addresses so the bridge cannot become a general client', () => {
-    expect(() => arm.parseAddress('8.8.8.8')).toThrow(/public address/);
-    expect(() => arm.parseAddress('172.32.0.1')).toThrow(/public address/);
+  it('accepts IPv4 outside private ranges and .local names with an optional port', () => {
+    expect(arm.parseAddress('203.0.113.5:8080')).toEqual({ host: '203.0.113.5', port: 8080 });
+    expect(arm.parseAddress('arm.local')).toEqual({ host: 'arm.local', port: 80 });
+    expect(arm.parseAddress(' HCR-Gateway.LOCAL.:8266 ')).toEqual({ host: 'hcr-gateway.local', port: 8266 });
   });
 
-  it('refuses hostnames, which the firmware never answers to', () => {
-    expect(() => arm.parseAddress('arm.local')).toThrow(/IPv4 address/);
-    expect(() => arm.parseAddress('example.com')).toThrow(/IPv4 address/);
+  it.each([
+    'example.com', '.local', 'arm..local', 'arm.local.example', 'arm-.local',
+    '-arm.local', `${'a'.repeat(64)}.local`, 'http://arm.local', 'arm.local/path',
+    'arm.local:0', 'arm.local:65536', 'arm.local?x=20', 'user@arm.local',
+  ])('rejects an invalid arm address: %s', (address) => {
+    expect(() => arm.parseAddress(address)).toThrow();
   });
 
   it('refuses anything that could smuggle a path or another host', () => {
@@ -64,6 +68,7 @@ describe('arm angle formatting', () => {
     expect(() => arm.formatAngle('X', 181)).toThrow(/travels 0–180/);
     expect(() => arm.formatAngle('X', -1)).toThrow(/travels 0–180/);
     expect(() => arm.formatAngle('E', 44)).toThrow(/travels 45–100/);
+    expect(() => arm.formatAngle('E', 44.99)).toThrow(/travels 45–100/);
     expect(arm.formatAngle('E', 100)).toBe('100.0');
   });
 
@@ -88,9 +93,8 @@ describe('buildArmPlan', () => {
 
   it('starts at desktop Home with no extra staging moves', () => {
     const plan = buildArmPlan(challenge, []);
-    for (const { servo, initialAngleDeg } of challenge.robotConfig.joints) {
-      if (servo) expect(initialAngleDeg).toBe(SERVO_LIMITS[servo.axis].homeDeg);
-    }
+    expect(servoJoints(challenge.robotConfig).map(j => j.initialAngleDeg))
+      .toEqual([90, 90, 90, 90, 50]);
     expect(plan.steps[0]).toEqual({
       type: 'home',
       durationMs: ARM_HOME_SETTLE_MS,
@@ -108,6 +112,20 @@ describe('buildArmPlan', () => {
     const last = plan.steps.at(-1);
     expect(last).toMatchObject({ type: 'move', axis: joint.servo.axis, value: target });
     expect(last?.durationMs).toBe(Math.round((30 / joint.speedDegPerSec) * 1000));
+  });
+
+  it('commands the five firmware axes and times E from the open pose', () => {
+    const plan = buildArmPlan(challenge, [
+      move('baseYaw', 100), move('shoulder', 91), move('elbow', 92),
+      move('wrist', 93), move('gripper', 80),
+    ]);
+    expect(plan.steps.slice(1)).toMatchObject([
+      { axis: 'X', value: 100 }, { axis: 'Y', value: 91 },
+      { axis: 'Z', value: 92 }, { axis: 'B', value: 93 },
+      { axis: 'E', value: 80, durationMs: 500 },
+    ]);
+    expect(() => buildArmPlan(challenge, [move('gripper', 100.1)])).toThrow(/range/);
+    expect(() => buildArmPlan(challenge, [move('gripper', 100.01)])).toThrow(/range/);
   });
 
   it('refuses the entire plan when a joint has no servo', () => {
@@ -141,8 +159,9 @@ describe('buildArmPlan', () => {
   });
 
   it('checks and emits the exact tenth-degree values the firmware receives', () => {
-    const plan = buildArmPlan(challenge, [move('baseYaw', 100.04)]);
-    expect(plan.steps.at(-1)).toMatchObject({ type: 'move', value: 100 });
+    const plan = buildArmPlan(challenge, [move('baseYaw', 100.04), move('gripper', 82.55)]);
+    expect(plan.steps[1]).toMatchObject({ type: 'move', value: 100 });
+    expect(plan.steps[2]).toMatchObject({ type: 'move', value: Number(arm.formatAngle('E', 82.55)) });
   });
 
   it('rejects a swept collision even when the final pose is safe', () => {
@@ -214,7 +233,7 @@ describe('every simulator-legal program is also arm-legal', () => {
   });
 
   it('keeps each joint inside the servo travel the arm actually has', () => {
-    for (const joint of challenge.robotConfig.joints) {
+    for (const joint of servoJoints(challenge.robotConfig)) {
       if (!joint.servo) continue;
       const limits = arm.AXES[joint.servo.axis];
       expect(limits, `axis ${joint.servo.axis} is missing from AXES`).toBeDefined();

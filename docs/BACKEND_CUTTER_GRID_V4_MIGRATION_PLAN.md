@@ -32,8 +32,7 @@ Three quantities are easily confused here:
 ## Correct Separation of Default Angles
 
 - `SERVO_LIMITS` mirrors firmware Home at 90° for every axis. Desktop Home and the simulator use an open target of 50° for E.
-- `JointConfig.initialAngleDeg = 90` for every hardware-mapped joint represents the initial command value after servo power-on/Electron connection.
-- `JointConfig.initialAngleDeg = 90` is also the sole initial servo state for firmware Home, Challenge, Reset, and Electron connection; a second set of hidden initial angles is no longer maintained.
+- `JointConfig.initialAngleDeg` matches desktop Home for Challenge and Reset: 90° for X/Y/Z/B and 50° for E. The gripper is separate from the Grid kinematic chain and does not enter its signature.
 - `servo.offsetDeg` / `direction` describe the safe geometric pose of the physical links at 90°; the current values are still simulation calibration values, and physical values must be confirmed through hardware measurements.
 - Every hardware Servo run first sends the desktop Home pose through `/api/angles`. The main-process sequencer rejects plans that omit Home, and ArmDock uses the same pose for its Home button.
 

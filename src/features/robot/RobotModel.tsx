@@ -44,18 +44,18 @@ export function RobotModel({
   const shoulderRef = useRef<Group>(null);
   const elbowRef = useRef<Group>(null);
   const wristRef = useRef<Group>(null);
+  const leftJaw = useRef<Group>(null);
+  const rightJaw = useRef<Group>(null);
   const challenge = engine.getChallenge();
-  const geometry = challenge.robotConfig.geometry;
+  const { geometry, gripper } = challenge.robotConfig;
 
   useFrame(() => {
     // Servo degrees in, geometric rotations out — the same conversion
     // `computeRobotPose` does, because this is the one consumer that builds its
     // transform from the angles directly rather than from a pose. Skipping it
     // here would draw an arm that disagreed with the arm being scored.
-    const angles = toGeometricAngles(
-      challenge.robotConfig,
-      engine.robotController.getAngles(),
-    );
+    const state = engine.robotController.getAngles();
+    const angles = toGeometricAngles(challenge.robotConfig, state);
 
     if (baseYawRef.current) {
       baseYawRef.current.rotation.y = MathUtils.degToRad(angles.baseYaw);
@@ -75,6 +75,13 @@ export function RobotModel({
     }
     if (wristRef.current) {
       wristRef.current.rotation.z = MathUtils.degToRad(angles.wrist);
+    }
+    if (gripper && leftJaw.current && rightJaw.current) {
+      // Visual travel only: keep the fingertips inside the existing contact sphere.
+      const angle = state[gripper.id] ?? gripper.initialAngleDeg;
+      const turn = MathUtils.mapLinear(angle, gripper.minAngleDeg, gripper.maxAngleDeg, -0.05, 0.45);
+      leftJaw.current.rotation.y = -turn;
+      rightJaw.current.rotation.y = turn;
     }
   });
 
@@ -127,6 +134,9 @@ export function RobotModel({
                   scale={0.13}
                 />
                 <Tool
+                  leftJaw={leftJaw}
+                  rightJaw={rightJaw}
+                  active={activeJointId === gripper?.id && !!gripper}
                   length={geometry.toolLength}
                   radius={geometry.toolRadius}
                 />
@@ -191,7 +201,13 @@ function Joint({
   );
 }
 
-function Tool({ length, radius }: { length: number; radius: number }) {
+function Tool({ length, radius, leftJaw, rightJaw, active }: {
+  length: number;
+  radius: number;
+  leftJaw: React.RefObject<Group | null>;
+  rightJaw: React.RefObject<Group | null>;
+  active: boolean;
+}) {
   const COLORS = useRobotColours();
   const shaftLength = length - Math.min(radius * 0.3, length / 2);
   return (
@@ -208,12 +224,15 @@ function Tool({ length, radius }: { length: number; radius: number }) {
           roughness={0.25}
         />
       </mesh>
-      {/* The open jaws are visual; the end-effector contact volume stays spherical. */}
       {[-1, 1].map((side) => (
-        <group key={side} position={[length, 0, 0]}>
+        <group
+          key={side}
+          ref={side < 0 ? leftJaw : rightJaw}
+          position={[length - radius * 0.4, 0, side * radius * 0.31]}
+        >
           <mesh
             castShadow
-            position={[-radius * 0.3, 0, side * radius * 0.38]}
+            position={[radius * 0.1, 0, side * radius * 0.07]}
             rotation={[0, -side * Math.PI / 5, 0]}
           >
             <boxGeometry args={[radius * 0.66, radius * 0.34, radius * 0.26]} />
@@ -221,11 +240,11 @@ function Tool({ length, radius }: { length: number; radius: number }) {
           </mesh>
           <mesh
             castShadow
-            position={[radius * 0.22, 0, side * radius * 0.5]}
+            position={[radius * 0.62, 0, side * radius * 0.19]}
             rotation={[0, side * Math.PI / 12, 0]}
           >
             <boxGeometry args={[radius * 0.56, radius * 0.29, radius * 0.23]} />
-            <meshStandardMaterial color={COLORS.tool} metalness={0.25} roughness={0.35} />
+            <meshStandardMaterial color={active ? COLORS.activeJoint : COLORS.tool} metalness={0.25} roughness={0.35} />
           </mesh>
         </group>
       ))}

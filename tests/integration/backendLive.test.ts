@@ -144,6 +144,25 @@ describe('live backend', () => {
     expect(result.score.finalScore).toBeCloseTo(100, 3);
   });
 
+  it('replays gripper travel starting from desktop Home', async ({ skip }) => {
+    if (!reachable) skip();
+    const result = await client().post<{
+      status: string; metrics: { estimatedDurationMs: number };
+    }>('/api/v1/submissions', {
+      submissionId: `live-gripper-${Date.now()}`,
+      challengeId: SHIPPED,
+      challengeVersion: 1,
+      program: {
+        sourceBlockCount: 1,
+        nodes: [
+          { type: 'set-joint-angle', jointId: 'gripper', angleDeg: 80, sourceBlockId: 'grip' },
+        ],
+      },
+    });
+    expect(result.status).toBe('completed');
+    expect(result.metrics.estimatedDurationMs).toBe(500);
+  });
+
   it('reports a head collision with the block to highlight', async ({ skip }) => {
     if (!reachable) skip();
 
@@ -155,21 +174,20 @@ describe('live backend', () => {
       challengeId: SHIPPED,
       challengeVersion: 1,
       program: {
-        sourceBlockCount: 1,
-        // Base Yaw 90° is the Home pose now and reaches nothing; rolling the
-        // shoulder to its limit still drives the End Effector into the head.
+        sourceBlockCount: 2,
         nodes: [
-          { type: 'set-joint-angle', jointId: 'shoulderRoll', angleDeg: -45, sourceBlockId: 'reckless' },
+          { type: 'set-joint-angle', jointId: 'baseYaw', angleDeg: 135, sourceBlockId: 'face' },
+          { type: 'set-joint-angle', jointId: 'shoulder', angleDeg: 30, sourceBlockId: 'reckless' },
         ],
       },
     });
 
     expect(result.status).toBe('error');
     expect(result.terminal.reason).toBe('head-collision');
-    expect(result.terminal.jointId).toBe('shoulderRoll');
+    expect(result.terminal.jointId).toBe('shoulder');
     expect(result.terminal.sourceBlockId).toBe('reckless');
     // Servo degrees, like every angle crossing the wire.
-    expect(result.terminal.safeAngleDeg).toBeCloseTo(-14.36, 1);
+    expect(result.terminal.safeAngleDeg).toBeCloseTo(88.92, 1);
   });
 
   it('surfaces a backend validation error with its field', async ({ skip }) => {

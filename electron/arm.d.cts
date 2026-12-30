@@ -20,7 +20,7 @@ export declare const DEFAULT_ADDRESS: string;
 
 export declare function getAddress(): string;
 export declare function setAddress(input: unknown): void;
-/** Throws unless `input` is an IPv4 literal on a private/loopback/link-local range. */
+/** IPv4 address or .local name, optionally followed by :port. */
 export declare function parseAddress(input: unknown): ArmTarget;
 /** Throws unless the value is in range; returns the firmware's decimal form. */
 export declare function formatAngle(axis: string, value: number): string;

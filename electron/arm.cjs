@@ -16,18 +16,14 @@ const path = require('node:path')
  * pointed at the user's home network, able to read router admin pages and
  * internal services and ship the replies back through the same channel.
  *
- * So the trust boundary is here. The renderer sends an axis letter and a
- * number. Main owns the host, picks the path from a fixed table, and
- * re-serializes the query itself from values it has re-validated. No string the
- * renderer produced ever reaches a URL.
+ * Main validates the configured host and port, picks the path from a fixed
+ * table, and serializes the query from validated axis names and numbers.
  *
  * # What the limits mirror
  *
  * The ranges below are the firmware's, from `hcr-fw/docs/API.md`. Duplicating
- * them is deliberate: the arm rejects out-of-range values with `422`, but by
- * then a partly-applied multi-axis write may already have moved the earlier
- * servos, because `/api/angles` is validation-atomic and not
- * hardware-transactional. Checking here means a bad plan never starts.
+ * them is deliberate: the arm rejects an out-of-range request with `422`,
+ * but earlier requests in the same plan would already have moved the arm.
  */
 
 /** Servo travel per axis, mirrored from the firmware's `AXES`. */
@@ -91,63 +87,37 @@ function save(target) {
   }
 }
 
-/**
- * Parse `host` or `host:port` into a validated target.
- *
- * Only IPv4 literals on private, loopback or link-local ranges are accepted.
- *
- * Hostnames are refused rather than resolved. The firmware has no mDNS
- * (`API.md`, "Not implemented"), so a name could only come from DNS — which
- * would hand the renderer an outbound lookup it cannot otherwise make, and buy
- * nothing, because there is no name the arm actually answers to.
- *
- * Public addresses are refused for the same reason the renderer cannot choose
- * the path: this client exists to reach one device on the local network, and
- * anything that widens it past that is a bug rather than a feature.
- */
+/** Keep .local names across launches: the hotspot may assign a new IP. */
 function parseAddress(input) {
   const text = String(input ?? '').trim()
-  const match = /^(\d{1,3}(?:\.\d{1,3}){3})(?::(\d{1,5}))?$/.exec(text)
-  if (!match) {
-    throw new Error(
-      'Enter the arm as an IPv4 address, optionally with a port — for ' +
-        `example ${DEFAULT_ADDRESS} or ${DEFAULT_ADDRESS}:80.`,
-    )
+  const [, name = '', portText] = /^([a-z0-9.-]+)(?::(\d{1,5}))?$/i.exec(text) ?? []
+  let host = name.toLowerCase()
+  if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(host)) {
+    const octets = host.split('.').map(Number)
+    if (octets.some((octet) => octet > 255)) {
+      throw new Error(`"${host}" is not a valid IPv4 address.`)
+    }
+    host = octets.join('.')
+  } else {
+    host = host.replace(/\.$/, '')
+    const validLabel = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/
+    if (
+      host.length > 253 ||
+      !host.endsWith('.local') ||
+      !host.split('.').every((label) => validLabel.test(label))
+    ) {
+      throw new Error(
+        `Enter an IPv4 address or .local name, optionally with a port, e.g. ${DEFAULT_ADDRESS} or arm.local:80.`,
+      )
+    }
   }
 
-  const octets = match[1].split('.').map(Number)
-  if (octets.some((octet) => octet > 255)) {
-    throw new Error(`"${match[1]}" is not a valid IPv4 address.`)
-  }
-
-  const port = match[2] === undefined ? DEFAULT_PORT : Number(match[2])
+  const port = portText === undefined ? DEFAULT_PORT : Number(portText)
   if (port < 1 || port > 65535) {
     throw new Error(`Port ${port} is outside 1–65535.`)
   }
 
-  if (!isLocalIpv4(octets)) {
-    throw new Error(
-      `${match[1]} is a public address. The arm lives on your local network — ` +
-        `its access point answers at ${DEFAULT_ADDRESS}, or use the LAN ` +
-        'address it reports once it has joined your Wi-Fi.',
-    )
-  }
-
-  return { host: octets.join('.'), port }
-}
-
-/** RFC 1918 private space, loopback, and RFC 3927 link-local. */
-function isLocalIpv4([a, b]) {
-  if (a === 10 || a === 127) {
-    return true
-  }
-  if (a === 192 && b === 168) {
-    return true
-  }
-  if (a === 172 && b >= 16 && b <= 31) {
-    return true
-  }
-  return a === 169 && b === 254
+  return { host, port }
 }
 
 /**
@@ -163,14 +133,13 @@ function formatAngle(axis, value) {
   if (typeof value !== 'number' || !Number.isFinite(value)) {
     throw new Error(`Axis ${axis} needs a finite angle, got ${value}.`)
   }
-  const rounded = Math.round(value * 10) / 10
-  if (rounded < limits.min || rounded > limits.max) {
+  if (value < limits.min || value > limits.max) {
     throw new Error(
-      `${rounded}° is outside axis ${axis}, which travels ` +
+      `${value}° is outside axis ${axis}, which travels ` +
         `${limits.min}–${limits.max}°.`,
     )
   }
-  return rounded.toFixed(1)
+  return (Math.round(value * 10) / 10).toFixed(1)
 }
 
 /**
@@ -187,6 +156,7 @@ function request(routePath) {
       {
         host: target.host,
         port: target.port,
+        family: 4,
         path: routePath,
         agent: false,
         timeout: REQUEST_TIMEOUT_MS,
@@ -232,23 +202,43 @@ function request(routePath) {
       )
     })
     req.on('error', (error) => {
+      if (error.code === 'ENOTFOUND' || error.code === 'EAI_AGAIN') {
+        reject(new Error(`Could not resolve ${target.host}. Try the arm's IPv4 address.`))
+        return
+      }
       reject(new Error(`Could not reach ${target.host}:${target.port} — ${error.message}`))
     })
   })
 }
 
-/** `GET /health` — the reachability check behind the Test button. */
+/** `GET /health` — the first half of the desktop connection check. */
 async function health() {
   const body = await request('/health')
-  if (body.status !== 'ok') {
+  if (body?.status !== 'ok') {
     throw new Error('Arm did not report a healthy status.')
   }
   return { runtime: String(body.runtime ?? 'unknown') }
 }
 
-/** Current angles, straight from the arm. */
+/** All angle routes return the five commanded positions, even for one write. */
+async function requestAngles(path) {
+  const body = await request(path)
+  const angles = {}
+  for (const [axis, { min, max }] of Object.entries(AXES)) {
+    const raw = body?.[axis] ?? body?.[axis.toLowerCase()]
+    // Older gateways report decimal strings rather than JSON numbers.
+    const value = typeof raw === 'string' && /^\d+(?:\.\d+)?$/.test(raw) ? Number(raw) : raw
+    if (!Number.isFinite(value) || value < min || value > max) {
+      throw new Error(`Arm did not report a valid angle for ${axis}.`)
+    }
+    angles[axis] = value
+  }
+  if (body.Cmd === 0) angles.Cmd = 0
+  return angles
+}
+
 function readAngles() {
-  return request('/api/angles')
+  return requestAngles('/api/angles')
 }
 
 /**
@@ -277,15 +267,23 @@ async function setAngles(moves) {
   if (!Array.isArray(moves) || moves.length === 0) {
     throw new Error('Nothing to move.')
   }
-  const query = moves
-    .map(({ axis, value }) => `${axisName(axis)}=${formatAngle(axisName(axis), value)}`)
-    .join('&')
-  return request(`/api/angles?${query}`)
+  const targets = moves.map(({ axis, value }) => {
+    const name = axisName(axis)
+    return [name, formatAngle(name, value)]
+  })
+  const query = targets.map(([name, angle]) => `${name}=${angle}`).join('&')
+  const angles = await requestAngles(`/api/angles?${query}`)
+  for (const [name, target] of targets) {
+    if (angles[name] !== Number(target)) {
+      throw new Error(`Arm did not confirm the requested angle for ${name}.`)
+    }
+  }
+  return angles
 }
 
 /** `POST`-free homing: the firmware accepts GET on every control route. */
 function home() {
-  return request('/api/home')
+  return requestAngles('/api/home')
 }
 
 /** Set the desktop Home pose without briefly driving the gripper to 90°. */

@@ -38,7 +38,7 @@ export function registerBlocksForMode(
   mode: ProgrammingMode,
   appLocale: AppLocale = 'en',
 ): void {
-  registerHcrBlocks(challenge.robotConfig.joints, appLocale);
+  registerHcrBlocks(challenge.robotConfig, appLocale);
   if (mode === 'cutter-grid') {
     registerCutterGridBlocks(appLocale);
   }
@@ -65,8 +65,9 @@ export function loadWorkspaceState(
   workspace: Blockly.Workspace,
   state: Record<string, unknown>,
 ): void {
+  const normalized = withLeadingFieldsFirst(state);
   workspace.clear();
-  Blockly.serialization.workspaces.load(withLeadingFieldsFirst(state), workspace);
+  Blockly.serialization.workspaces.load(normalized, workspace);
 }
 
 export function saveWorkspaceState(
@@ -110,6 +111,10 @@ function normalizeBlock(block: unknown): unknown {
   const normalized: Record<string, unknown> = { ...block };
 
   if (isRecord(block.fields)) {
+    // Blockly silently substitutes the first dropdown option for a retired id.
+    if (block.fields[BLOCK_FIELDS.jointId] === 'shoulderRoll') {
+      throw new Error('Cannot load shoulderRoll: this simulation joint has no firmware servo.');
+    }
     normalized.fields = orderFields(block.fields);
   }
   // `next` chains the statement below; `inputs` holds nested blocks such as a

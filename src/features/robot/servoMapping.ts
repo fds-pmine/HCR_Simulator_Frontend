@@ -80,6 +80,15 @@ export const SERVO_LIMITS: Readonly<
 
 /** Firmware order used by its status payload and physical control surface. */
 export const SERVO_AXIS_ORDER: readonly ServoAxisId[] = ['X', 'Y', 'Z', 'B', 'E'];
+export const GRIPPER_OPEN_DEG = 50;
+
+/** Only hardware axes are programmable. Roll belongs to Cutter Grid. */
+export function servoJoints({ joints, gripper }: Challenge['robotConfig']): JointConfig[] {
+  const available = gripper ? [...joints, gripper] : joints;
+  return SERVO_AXIS_ORDER.flatMap((axis) =>
+    available.filter((joint) => joint.servo?.axis === axis),
+  );
+}
 
 /**
  * Project the simulator's current joint state onto the five names used by the
@@ -87,7 +96,7 @@ export const SERVO_AXIS_ORDER: readonly ServoAxisId[] = ['X', 'Y', 'Z', 'B', 'E'
  *
  * Joint state for mapped joints is already stored in servo degrees, so this is
  * deliberately a name mapping rather than another geometric conversion.
- * Challenges without a mapped E joint show the desktop's open target.
+ * Grid waypoints omit the gripper, which stays at desktop Home.
  */
 export function servoAnglesFromJointAngles(
   robotConfig: Challenge['robotConfig'],
@@ -96,9 +105,9 @@ export function servoAnglesFromJointAngles(
   const angles = Object.fromEntries(
     SERVO_AXIS_ORDER.map((axis) => [axis, SERVO_LIMITS[axis].homeDeg]),
   ) as Record<ServoAxisId, number>;
-  angles.E = 50; // Same open target as Electron's homeWithOpenGripper.
+  angles.E = GRIPPER_OPEN_DEG;
 
-  for (const joint of robotConfig.joints) {
+  for (const joint of servoJoints(robotConfig)) {
     if (!joint.servo) continue;
     const value = jointAngles[joint.id];
     if (Number.isFinite(value)) {
@@ -205,11 +214,11 @@ export function assertServoRange(joint: JointConfig): void {
     return;
   }
   const limits = SERVO_LIMITS[servo.axis];
-  if (joint.initialAngleDeg !== limits.homeDeg) {
+  const initial = servo.axis === 'E' ? GRIPPER_OPEN_DEG : limits.homeDeg;
+  if (joint.initialAngleDeg !== initial) {
     throw new Error(
-      `Joint "${joint.id}" must initialize servo ${servo.axis} at its ` +
-        `${limits.homeDeg}° firmware Home, not ${joint.initialAngleDeg}°; ` +
-        'calibrate the model geometry instead of adding a second start pose.',
+      `Joint "${joint.id}" must initialize servo ${servo.axis} at its ${initial}° ` +
+        `${servo.axis === 'E' ? 'desktop' : 'firmware'} Home, not ${joint.initialAngleDeg}°.`,
     );
   }
   for (const angle of [

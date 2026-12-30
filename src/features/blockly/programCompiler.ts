@@ -2,6 +2,7 @@ import type * as Blockly from 'blockly/core';
 import type { AllowedBlockType, Challenge } from '../../types/domain';
 import { BLOCK_FIELDS, BLOCK_TYPES } from './blockConstants';
 import { blockTypeToSemantic } from './blockDefinitions';
+import { servoJoints } from '../robot/servoMapping';
 import type {
   CompiledProgram,
   Program,
@@ -143,7 +144,7 @@ function compileBlock(
 
   if (block.type === BLOCK_TYPES.setJointAngle) {
     const jointId = block.getFieldValue(BLOCK_FIELDS.jointId);
-    const joint = challenge.robotConfig.joints.find(
+    const joint = servoJoints(challenge.robotConfig).find(
       (item) => item.id === jointId,
     );
     if (!joint) {

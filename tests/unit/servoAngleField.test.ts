@@ -3,6 +3,8 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { defaultChallengeDefinition } from '../../src/data/challenges/defaultChallenge';
 import { BLOCK_FIELDS, BLOCK_TYPES } from '../../src/features/blockly/blockConstants';
 import { registerHcrBlocks } from '../../src/features/blockly/blockDefinitions';
+import { compileWorkspace } from '../../src/features/blockly/programCompiler';
+import { servoJoints } from '../../src/features/robot/servoMapping';
 import { normalizeChallenge } from '../../src/services/normalizeChallenge';
 
 /**
@@ -15,7 +17,7 @@ import { normalizeChallenge } from '../../src/services/normalizeChallenge';
  * on a block the editor let the learner build. That is the worst place for it.
  */
 const challenge = normalizeChallenge(defaultChallengeDefinition);
-const joints = challenge.robotConfig.joints;
+const joints = servoJoints(challenge.robotConfig);
 
 function angleBlock(): { block: Blockly.Block; workspace: Blockly.Workspace } {
   const workspace = new Blockly.Workspace();
@@ -36,7 +38,7 @@ function angleOf(block: Blockly.Block): number {
 }
 
 beforeAll(() => {
-  registerHcrBlocks(joints);
+  registerHcrBlocks(challenge.robotConfig);
 });
 
 describe('the angle field is bounded by the selected joint', () => {
@@ -51,11 +53,22 @@ describe('the angle field is bounded by the selected joint', () => {
         .map(([label]) => label),
     ).toEqual([
       'X · Base Yaw',
-      'Shoulder Roll',
       'Y · Shoulder',
       'Z · Elbow',
       'B · Wrist',
+      'E · Gripper',
     ]);
+  });
+
+  it('compiles the full E range in tenths of a degree', () => {
+    const { block, workspace } = angleBlock();
+    setJoint(block, 'gripper');
+    for (const angleDeg of [45, 76.3, 100]) {
+      setAngle(block, angleDeg);
+      expect(compileWorkspace(workspace, challenge).runtimeCommands).toEqual([
+        expect.objectContaining({ jointId: 'gripper', angleDeg }),
+      ]);
+    }
   });
 
   it.each(joints.map((joint) => [joint.id, joint] as const))(
@@ -137,16 +150,9 @@ describe('switching joints', () => {
 
   it('does not leave an angle below the newly selected joint', () => {
     const { block } = angleBlock();
-    const shoulderRoll = joints.find((joint) => joint.id === 'shoulderRoll')!;
-    const elbow = joints.find((joint) => joint.id === 'elbow')!;
-
-    setJoint(block, shoulderRoll.id);
-    setAngle(block, shoulderRoll.minAngleDeg);
-    expect(angleOf(block)).toBe(-45);
-
-    setJoint(block, elbow.id);
-
-    expect(angleOf(block)).toBeGreaterThanOrEqual(elbow.minAngleDeg);
-    expect(angleOf(block)).toBeLessThanOrEqual(elbow.maxAngleDeg);
+    setJoint(block, 'wrist');
+    setAngle(block, 0);
+    setJoint(block, 'gripper');
+    expect(angleOf(block)).toBe(45);
   });
 });

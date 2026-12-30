@@ -17,6 +17,7 @@ export function normalizeChallenge(
     ...definition,
     robotConfig: {
       joints: definition.robotConfig.joints.map((joint) => ({ ...joint })),
+      gripper: definition.robotConfig.gripper && { ...definition.robotConfig.gripper },
       geometry: {
         ...definition.robotConfig.geometry,
         basePosition: [...definition.robotConfig.geometry.basePosition],

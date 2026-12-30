@@ -3,10 +3,9 @@ import { BLOCK_STYLES } from './blocklyTheme';
 import type {
   AllowedBlockType,
   Challenge,
-  JointConfig,
 } from '../../types/domain';
 import { BLOCK_FIELDS, BLOCK_TYPES } from './blockConstants';
-import { SERVO_LIMITS, servoJointLabel } from '../robot/servoMapping';
+import { servoJointLabel, servoJoints } from '../robot/servoMapping';
 import type { AppLocale } from '../preferences/localization';
 import { blocklyMessagePack, hcrBlockCopy } from './blocklyLocalization';
 
@@ -17,9 +16,10 @@ const semanticToBlocklyType: Record<AllowedBlockType, string> = {
 };
 
 export function registerHcrBlocks(
-  joints: readonly JointConfig[],
+  robotConfig: Challenge['robotConfig'],
   appLocale: AppLocale = 'en',
 ): void {
+  const joints = servoJoints(robotConfig);
   if (joints.length === 0) {
     throw new Error('At least one joint is required to register HCR blocks.');
   }
@@ -32,22 +32,6 @@ export function registerHcrBlocks(
   const initialJoint = joints[0];
   const jointById = new Map(joints.map((joint) => [joint.id, joint]));
 
-  /**
-   * A new hardware-backed command starts from the firmware's absolute Home
-   * angle. Simulation, Reset, Inspector and Electron all share that state;
-   * there is no hidden second Challenge pose.
-   */
-  const defaultCommandAngle = (joint: JointConfig): number => {
-    const homeDeg = joint.servo
-      ? SERVO_LIMITS[joint.servo.axis].homeDeg
-      : undefined;
-    return homeDeg !== undefined &&
-      homeDeg >= joint.minAngleDeg &&
-      homeDeg <= joint.maxAngleDeg
-      ? homeDeg
-      : joint.initialAngleDeg;
-  };
-
   Blockly.Blocks[BLOCK_TYPES.setJointAngle] = {
     init(this: Blockly.Block) {
       // Tenths of a degree, because that is the resolution the arm has:
@@ -57,7 +41,7 @@ export function registerHcrBlocks(
       const ANGLE_PRECISION_DEG = 0.1;
 
       const angleField = new Blockly.FieldNumber(
-        defaultCommandAngle(initialJoint),
+        initialJoint.initialAngleDeg,
         initialJoint.minAngleDeg,
         initialJoint.maxAngleDeg,
         ANGLE_PRECISION_DEG,

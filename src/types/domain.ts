@@ -43,7 +43,7 @@ export interface JointConfig {
    */
   minAngleDeg: number;
   maxAngleDeg: number;
-  /** Initial command/state. Servo-backed joints initialize at 90°. */
+  /** Desktop Home: X/Y/Z/B at 90°, E open at 50°. */
   initialAngleDeg: number;
   speedDegPerSec: number;
   /** Absent for simulation-only joints the arm has no axis for. */
@@ -101,7 +101,10 @@ export interface ChallengeDefinition {
   name: string;
   description: string;
   robotConfig: {
+    /** Kinematic chain used by the certified Cutter Grid planner. */
     joints: JointConfig[];
+    /** E changes jaw opening, not the pose of the tool centre. */
+    gripper?: JointConfig;
     geometry: RobotGeometryConfig;
   };
   voxelConfig: {
