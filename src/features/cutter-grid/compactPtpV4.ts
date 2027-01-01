@@ -15,6 +15,8 @@ import {
   type CutterTrajectoryBoundaryStateV4,
 } from './types';
 
+const JOINT_RANGE_TOLERANCE_DEG = 1e-9;
+
 export const CUTTER_GRID_COMPACT_PTP_CERTIFICATION_CONFIG = Object.freeze({
   maxJointSampleDeltaDeg: 0.5,
   maxEndEffectorSampleDistanceDivisor: 8,
@@ -170,7 +172,11 @@ export function evaluateCutterGridSyncPtpV4(
       durationSeconds,
       timeSeconds,
     );
-    jointAngles[joint.id] = normalizeSignedZero(curve.position);
+    // Replay enforces exact limits. Snap only roundoff already allowed by certification.
+    const bounded = clamp(curve.position, joint.minAngleDeg, joint.maxAngleDeg);
+    jointAngles[joint.id] = normalizeSignedZero(
+      Math.abs(curve.position - bounded) <= JOINT_RANGE_TOLERANCE_DEG ? bounded : curve.position,
+    );
     jointVelocitiesDegPerSec[joint.id] = normalizeSignedZero(curve.velocity);
     jointAccelerationsDegPerSec2[joint.id] = normalizeSignedZero(curve.acceleration);
     jointJerksDegPerSec3[joint.id] = normalizeSignedZero(curve.jerk);
@@ -636,8 +642,8 @@ function withinJointLimits(
 ): boolean {
   return challenge.robotConfig.joints.every((joint) =>
     Number.isFinite(jointAngles[joint.id]) &&
-    jointAngles[joint.id] >= joint.minAngleDeg - 1e-9 &&
-    jointAngles[joint.id] <= joint.maxAngleDeg + 1e-9,
+    jointAngles[joint.id] >= joint.minAngleDeg - JOINT_RANGE_TOLERANCE_DEG &&
+    jointAngles[joint.id] <= joint.maxAngleDeg + JOINT_RANGE_TOLERANCE_DEG,
   );
 }
 
