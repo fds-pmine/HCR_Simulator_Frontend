@@ -78,15 +78,15 @@ const LESSON_SEEDS: readonly LessonSeed[] = [
   {
     id: 'lesson-1-first-cut',
     name: '1 · First Cut',
-    description: 'Every motor starts at 90°. One X-axis command makes the first cut.',
+    description: 'Start at Home. One X-axis command makes the first cut.',
     goal:
-      'Confirm X, Y, Z, B, and E all show 90°, then set X · Base Yaw to 120°.',
+      'Confirm X/Y/Z/B show 90° and E shows 50°, then set X · Base Yaw to 120°.',
     startPose: { baseYaw: 90, shoulder: 90, elbow: 90, wrist: 90 },
     solution: [step('baseYaw', 120)],
     concepts: [
       'Servo angles are absolute destinations: 120° means move X to 120°, not add 120°.',
       'X · Base Yaw rotates the complete arm around the head.',
-      'The calibrated all-90° Home pose is clear of the head and ready for this short sweep.',
+      'The calibrated Home pose is clear of the head and ready for this short sweep.',
       'Sending 90° again produces no movement because X is already at 90°.',
     ],
     activities: [
@@ -99,7 +99,7 @@ const LESSON_SEEDS: readonly LessonSeed[] = [
   {
     id: 'lesson-2-clear-the-head',
     name: '2 · Sweep Further',
-    description: 'Start from the same all-90° Home and extend the X sweep by ten degrees.',
+    description: 'Start from the same Home pose and extend the X sweep by ten degrees.',
     goal:
       'Set X · Base Yaw to 130°. Compare the seven removed voxels with Lesson 1.',
     startPose: { baseYaw: 90, shoulder: 90, elbow: 90, wrist: 90 },
@@ -141,7 +141,7 @@ const LESSON_SEEDS: readonly LessonSeed[] = [
     id: 'lesson-4-elbow',
     name: '4 · Find the Edge',
     description: 'One final boundary voxel sits beyond the ten-voxel band.',
-    goal: 'Set X · Base Yaw to 145° without changing the other 90° motors.',
+    goal: 'Set X · Base Yaw to 145° and leave the other axes at Home.',
     startPose: { baseYaw: 90, shoulder: 90, elbow: 90, wrist: 90 },
     solution: [step('baseYaw', 145)],
     concepts: [
@@ -223,7 +223,7 @@ const LESSON_SEEDS: readonly LessonSeed[] = [
   {
     id: 'lesson-8-full-cut',
     name: '8 · Two Working Bands',
-    description: 'Combine the lower Z band and upper B band from one all-90° Home.',
+    description: 'Combine the lower Z band and upper B band from the Home pose.',
     goal:
       'Cut the lower band with Z = 95° and X = 135°. Return X and Z to 90°, ' +
       'set B = 105°, then sweep X to 135° again.',

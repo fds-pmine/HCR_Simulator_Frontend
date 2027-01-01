@@ -1,4 +1,5 @@
 import type { Challenge, JointId, Vec3Tuple } from '../../types/domain';
+import { servoJoints } from './servoMapping';
 import {
   computeRobotPose,
   createInitialJointAngles,
@@ -38,7 +39,7 @@ export class RobotController {
     JointId,
     Challenge['robotConfig']['joints'][number]
   >;
-  private jointAngles: Record<JointId, number>;
+  private jointAngles: Record<JointId, number> = {};
   private activeMove: ActiveMove | undefined;
 
   constructor(
@@ -46,13 +47,15 @@ export class RobotController {
     private readonly poseConstraint?: PoseConstraint,
   ) {
     this.configById = new Map(
-      robotConfig.joints.map((joint) => [joint.id, joint]),
+      servoJoints(robotConfig).map((joint) => [joint.id, joint]),
     );
-    this.jointAngles = createInitialJointAngles(robotConfig);
+    this.reset();
   }
 
   reset(): void {
     this.jointAngles = createInitialJointAngles(this.robotConfig);
+    const { gripper } = this.robotConfig;
+    if (gripper) this.jointAngles[gripper.id] = gripper.initialAngleDeg;
     this.activeMove = undefined;
   }
 
@@ -176,7 +179,8 @@ export class RobotController {
     }
     const previousEndEffector = this.getPose().endEffector;
     const candidateAngles: Record<JointId, number> = {};
-    for (const [jointId, config] of this.configById) {
+    for (const config of this.robotConfig.joints) {
+      const jointId = config.id;
       const angle = angles[jointId];
       if (
         !Number.isFinite(angle) ||

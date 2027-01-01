@@ -247,7 +247,16 @@ describe('LocalMatchProvider', () => {
     await match.joinMatch(created.matchId);
     await match.startMatch(created.matchId);
 
-    vi.advanceTimersByTime(ROUND_COUNTDOWN_MS + 11_000);
+    vi.advanceTimersByTime(ROUND_COUNTDOWN_MS + 10_000);
+    const atClose = await match.submit(created.matchId, {
+      submissionId: 'at-close',
+      challengeId: 'c',
+      challengeVersion: 1,
+      program: PROGRAM,
+      clientScore: score(99),
+    });
+    expect(atClose.accepted).toBe(true);
+    vi.advanceTimersByTime(1);
     const ack = await match.submit(created.matchId, {
       submissionId: 'late',
       challengeId: 'c',

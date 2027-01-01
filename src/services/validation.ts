@@ -38,12 +38,21 @@ export function validateChallengeDefinition(
   }
 
   const jointIds = new Set<string>();
-  for (const joint of definition.robotConfig.joints) {
+  const axes = new Set<string>();
+  const { joints, gripper } = definition.robotConfig;
+  if (gripper && gripper.servo?.axis !== 'E') {
+    fail('The gripper must use servo E.');
+  }
+  for (const joint of gripper ? [...joints, gripper] : joints) {
     validateJoint(joint);
     if (jointIds.has(joint.id)) {
       fail(`Duplicate joint id "${joint.id}".`);
     }
     jointIds.add(joint.id);
+    if (joint.servo) {
+      if (axes.has(joint.servo.axis)) fail(`Duplicate servo axis "${joint.servo.axis}".`);
+      axes.add(joint.servo.axis);
+    }
   }
 
   const { geometry } = definition.robotConfig;

@@ -21,7 +21,7 @@ contextBridge.exposeInMainWorld('hcrArm', {
   getAddress: () => ipcRenderer.invoke('arm:get-address'),
   setAddress: (address) => ipcRenderer.invoke('arm:set-address', address),
 
-  /** `GET /health`, for the Test button. */
+  /** `GET /health`, followed by readAngles on Connect. */
   check: () => ipcRenderer.invoke('arm:check'),
   /** Where the arm is on the upstream network, if it has joined one. */
   discover: () => ipcRenderer.invoke('arm:discover'),

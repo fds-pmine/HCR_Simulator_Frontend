@@ -32,7 +32,7 @@ describe('Blockly program compiler', () => {
     challenge = await new LocalChallengeProvider().getChallenge(
       DEFAULT_CHALLENGE_ID,
     );
-    registerHcrBlocks(challenge.robotConfig.joints);
+    registerHcrBlocks(challenge.robotConfig);
     workspace = new Blockly.Workspace();
   });
 
@@ -94,6 +94,15 @@ describe('Blockly program compiler', () => {
       () => compileWorkspace(workspace, challenge),
       'MULTIPLE_TOP_LEVEL_STACKS',
     );
+  });
+
+  it('never retargets an old roll command to the first motor on load', () => {
+    const block = workspace.newBlock(BLOCK_TYPES.setJointAngle);
+    const legacy = { blocks: { blocks: [{
+      type: BLOCK_TYPES.setJointAngle, fields: { JOINT_ID: 'shoulderRoll', ANGLE: 15 },
+    }] } };
+    expect(() => loadWorkspaceState(workspace, legacy)).toThrow(/shoulderRoll/);
+    expect(workspace.getBlockById(block.id)).toBe(block);
   });
 
   it('rejects angles that are invalid for the selected joint', () => {
@@ -276,7 +285,7 @@ describe('workspace deserialization is independent of field order', () => {
     challenge = await new LocalChallengeProvider().getChallenge(
       DEFAULT_CHALLENGE_ID,
     );
-    registerHcrBlocks(challenge.robotConfig.joints);
+    registerHcrBlocks(challenge.robotConfig);
     workspace = new Blockly.Workspace();
   });
 
@@ -350,7 +359,7 @@ describe('repeat', () => {
     challenge = await new LocalChallengeProvider().getChallenge(
       DEFAULT_CHALLENGE_ID,
     );
-    registerHcrBlocks(challenge.robotConfig.joints);
+    registerHcrBlocks(challenge.robotConfig);
     workspace = new Blockly.Workspace();
   });
 

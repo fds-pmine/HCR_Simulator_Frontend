@@ -145,9 +145,10 @@ export interface JointConfig {
   axis: Axis;
   minAngleDeg: number;
   maxAngleDeg: number;
-  /** Initial command shared by Home, Challenge, and Reset; fixed at 90° when a servo mapping exists. */
+  /** Desktop Home and Reset: 90° on X/Y/Z/B, 50° on E. */
   initialAngleDeg: number;
   speedDegPerSec: number;
+  servo?: { axis: 'X' | 'Y' | 'Z' | 'B' | 'E'; centerDeg: number; direction: 1 | -1; offsetDeg: number };
 }
 
 export interface RobotGeometryConfig {
@@ -189,6 +190,7 @@ export interface ChallengeDefinition {
   description: string;
   robotConfig: {
     joints: JointConfig[];
+    gripper?: JointConfig;
     geometry: RobotGeometryConfig;
   };
   voxelConfig: {
@@ -240,14 +242,14 @@ The default runtime display names are fixed as follows; these English strings ar
 | ID | Display name | Servo axis | Command range | Shared initial/Home | Speed |
 |---|---|---|---:|---:|---:|
 | `baseYaw` | `Base Yaw` | X | 30°～150° | 90° | 60°/s |
-| `shoulderRoll` | `Shoulder Roll` | None (simulation only) | -45°～45° | 0° | 45°/s |
 | `shoulder` | `Shoulder` | Y | 30°～150° | 90° | 45°/s |
 | `elbow` | `Elbow` | Z | 17.5°～162.5° | 90° | 60°/s |
 | `wrist` | `Wrist` | B | 0°～180° | 90° | 75°/s |
+| `gripper` | `Gripper` | E | 45°～100° | 50° | 60°/s |
 
-The firmware's E axis is not included in first-release scissor opening/closing simulation; its range is 45°～100° and its initial/Home value is also 90°. Challenge, Reset, Lesson, and Electron connections all start from the same X/Y/Z/B/E state with every axis at 90°; the safe geometric pose is calibrated through servo offsets, and a second hidden starting pose is forbidden. The Inspector's Servo Angles panel must map the current simulated joints to absolute X/Y/Z/B servo angles in real time; E is explicitly displayed as parked 90° in the first release. The Electron ARM panel displays the device's actual reported values.
+Firmware startup and `/api/home` set all five axes to 90°. Desktop Home and the first step before hardware playback use `/api/angles` to set X/Y/Z/B to 90° and E to the 50° open target. Challenge, Reset, and Lessons mirror the desktop pose. The Inspector follows all five simulated servos; the Electron ARM panel shows angles reported by the device. The X/Y/Z ranges above are challenge limits inside the firmware's 0°～180° travel.
 
-The first-release joints form a nested chain in the order `baseYaw → shoulderRoll → shoulder → elbow → wrist`. The complete rotation order is `Ry(baseYaw) × Rx(shoulderRoll) × Rz(shoulder/elbow/wrist)`; `shoulderRoll = 0°` is compatible with the original four-joint planar pose. All commands drive only one joint at a time.
+Servo Angles exposes the mapped joints in firmware order, including `robotConfig.gripper`. Each command drives one servo. E moves the two fingers without changing the tool centre or contact sphere. The Cutter Grid chain `robotConfig.joints` remains `baseYaw → shoulderRoll → shoulder → elbow → wrist`. Only Grid can drive `shoulderRoll` (−45°～45°, initially 0°, 45°/s); it has no firmware axis.
 
 Recommended default geometry parameters:
 
@@ -278,11 +280,11 @@ These values belong to Challenge configuration rather than robot-arm component c
 
 - Deserialize an editable Blockly Workspace on first load.
 - The program uses absolute joint angles and may include Wait and Repeat to validate nested IR.
-- The program includes at least one nonzero `shoulderRoll` command and completes naturally with head-safety validation over its entire path.
+- The program uses only mapped servos and completes naturally with head-safety validation over its entire path.
 - The Completion Score after natural program completion must be at least 80.
 - The example program should leave room for optimization; a score of 100 is not required.
 - The example workspace belongs to Challenge data and is not embedded in the BlocklyEditor component.
-- The current calibrated program contains 5 source blocks/atomic commands, uses `shoulderRoll = 15°`, and has a reference program cost of 6.25 and reference time of 5645ms.
+- The reference program sets `baseYaw` to 150° from Home in one block, with reference cost 1.25 and time 1000ms.
 
 ## 7. Blockly and Program IR
 
@@ -554,7 +556,7 @@ At 1280×720, panels may overlay Canvas edges but must not obscure the core exec
 
 - The procedural robot arm uses industrial gray/blue; active joints use an accent color.
 - Current Hair uses warm-colored opaque cubes; Target Ghost uses cool-colored translucent cubes.
-- The end-effector tool and collision range should be distinguishable, without displaying real scissors.
+- Show the two-finger gripper opening and closing with E, distinguishable from the spherical contact volume.
 - Provide ambient light, directional light, a ground grid, and soft shadows.
 - OrbitControls supports rotation, zoom, and pan, with reasonable distance and polar-angle limits.
 
@@ -764,8 +766,8 @@ V4 has replaced V3's fixed Cartesian tube, per-cell pause-safe checkpoints, `1.2
 - The Cutter Grid tutorial uses the current certified reference path `Left 3 → Up 6 → Up 2 → Forward 1 → Up 1 → Forward 1 → Up 1 → Forward 6 → Forward 1`, explaining fixed world axes, connection order, the safe grid, full planning, and Test scoring in eight steps from an empty Workspace. Step completion must read actual Cutter Grid IR and simulation Score rather than duplicating planning or scoring logic.
 - Cutter Grid Lessons comprises ten lessons, each with at least twenty sections: fixed axes, distances, Repeat, actual sweeps, blocked nodes, opposite directions, Waypoint Wait, path order, same-direction move compression, and certified complete haircuts. Each lesson has sections covering concepts, rules, safety, prediction, construction, observation, variations, Debug, independent challenges, and recap; it remains Cutter Grid-only with local planning/scoring and provides previous/next navigation within lessons and a continuous next-lesson entry.
 - Servo Angles Lessons comprises eight lessons, each with at least twenty sections; the first nineteen cover absolute angles, starting pose, joint responsibilities, collisions, prediction, construction, Step/Test, reading evidence, and Debug, while section 20 is an actual scoring checkpoint. The next lesson appears only when Completion reaches 100; problem Targets continue to be generated by executing verified solutions, rather than replaced with handwritten answers.
-- The Tutorial selection page also offers a `Grid → Servo Angles` transition demonstration: in the same actual Workbench, first build a Grid Move and inspect coordinates/safe planning, then switch to Servo, build an absolute joint command, and return to Grid to verify that the two Workspaces are isolated. Newly created hardware-joint blocks must initialize command values to firmware Home 90°; Inspector must display real-time simulated angles by servo axes X/Y/Z/B/E and update them during command execution, while the Electron ARM panel separately displays actual device reports. The Challenge safe pose is used separately for simulation with the head model; static Home values must not be presented as live telemetry.
-- Tutorials and lessons must use Challenge safe initial angles and certified Profiles; hardware Home 90° must not be treated as the Challenge entry pose, and Cutter Grid Programs must not leak into Servo/backend submission paths.
+- The Tutorial selection page also offers a `Grid → Servo Angles` transition demonstration: in the same actual Workbench, first build a Grid Move and inspect coordinates/safe planning, then switch to Servo, build an absolute joint command, and return to Grid to verify that the two Workspaces are isolated. The Inspector shows live X/Y/Z/B/E angles; the Electron ARM panel separately displays device reports.
+- Tutorials and lessons must use Challenge safe initial angles and certified Profiles. Hardware Home is distinct from the first Cutter Grid cell; Cutter Grid Programs must not leak into Servo/backend submission paths.
 
 ## macOS desktop distribution signing (2026-10-07)
 
@@ -780,9 +782,10 @@ This section describes the uncommitted security proposal prepared before the use
 
 Governance status: the user specified **Human-Led**. This repository has no `GOVERNANCE.md`, `POLICY.md`, or `CONTRIBUTING.md`, so recorded scope ownership and independent reviewers remain unverified. Formal FDS Update Reports and QA records must be handwritten in ink without AI assistance. This technical proposal does not draft or complete those forms, establish approval, or authorize a commit or merge.
 
-- Servo `buildArmPlan` must replay the complete program through the existing `ProgramExecutor`, `RobotController`, and head constraints using the one-decimal angles actually sent to firmware. An initial-pose collision throws `ArmError`; a collision during the sweep returns `steps: []` with optional `collision: BlockedHeadCollision`. Unknown joints or joints without a servo mapping also reject the entire plan; commands must never be silently removed. A rejected plan must not reach IPC. Geometry checks do not replace hardware calibration or prove that moving from an unknown physical pose to firmware Home is safe.
+- Servo `buildArmPlan` must replay the complete program through the existing `ProgramExecutor`, `RobotController`, and head constraints using the one-decimal angles actually sent to firmware. An initial-pose collision throws `ArmError`; a collision during the sweep returns `steps: []` with optional `collision: BlockedHeadCollision`. Unknown joints or joints without a servo mapping also reject the entire plan; commands must never be silently removed. A rejected plan must not reach IPC. Geometry checks do not replace hardware calibration or prove that moving from an unknown physical pose to desktop Home is safe.
 - Electron may open only valid HTTPS URLs externally and must handle OS launch failures. Packaged builds ignore `ELECTRON_START_URL`. Explicitly enable the renderer sandbox, allow only one application instance to own arm control, disable the RunAsNode, Node environment option, and Node CLI inspection fuses, and load application code only from asar. Deny browser permissions by default; allow `clipboard-sanitized-write` only for the trusted main page to copy room codes. Deny subframe permissions, clipboard reads, and device permissions.
-- Arm HTTP requests have a three-second absolute deadline covering the complete response and must reject truncated responses. Addresses use canonical decimal IPv4; errors must not echo LAN response bodies. Address changes, Home, and another Send are forbidden while running or parking. Reload or renderer loss stops subsequent commands, and Stop remains callable after the UI remounts. Window close and application quit wait for in-flight requests before attempting Home. An unreachable network prevents any guarantee that the physical arm has stopped.
+- Electron ARM accepts a decimal IPv4 address or a `.local` hostname with an optional port (default 80). Connect reads `/health` and `/api/angles` without moving any servo. The ARM panel requires all five angles and clears the connection when the address changes. Home and playback verify the commanded angles in each response.
+- Arm HTTP requests have a three-second absolute deadline covering the complete response and must reject truncated responses. Errors must not echo response bodies. Address changes, Home, and another Send are forbidden while running or parking. Reload or renderer loss stops subsequent commands, and Stop remains callable after the UI remounts. Window close and application quit wait for in-flight requests before attempting Home. An unreachable network prevents any guarantee that the physical arm has stopped.
 - On shared devices, withdrawing research participation clears player identity. The menu's New player action clears identity and consent and displays the participation choice again. If persisting withdrawal fails, the current tab still treats participation as declined and attempts to remove the old persisted grant. Data settings initialize from saved language and UTC offset choices; first-time participation is handled separately from existing choices. Automatic session expiry remains a future extension/TBD.
 - Crew maps must not read inherited properties. IDs such as `__proto__`, `constructor`, and `toString` must not cause render errors. A root error boundary provides recovery to the menu without displaying exception stacks.
 - Challenge validation rejects non-finite servo offsets, invalid directions, non-finite centers, and a `headScale` that is not a positive three-dimensional vector. Geometry constraints fail closed on invalid values. Remote V4 plans and their total positioning/player durations must not exceed `Number.MAX_SAFE_INTEGER` milliseconds. Path previews use at most 256 sampling intervals per primitive; this bound does not certify physical motion duration. Valid Wait 0 commands and obstacle-avoidance plans with two primitives per Move remain compatible.

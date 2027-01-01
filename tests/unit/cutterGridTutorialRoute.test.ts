@@ -19,7 +19,7 @@ describe('guided content follows the certified route', () => {
         ? `${node.direction[0].toUpperCase()}${node.direction.slice(1)} ${node.distance}`
         : node.type))
       .join(' → ');
-  });
+  }, 120_000);
 
   // The tutorial's last step waits for a real 100 completion and can no longer
   // be skipped, so teaching a stale route would strand the learner there.

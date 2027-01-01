@@ -197,17 +197,22 @@ describe('every practice item is an interchangeable opener', () => {
     };
   }
 
-  /** The e2e suite's long program: four joints, no contact with the head. */
+  /** The e2e suite's long program, including a gripper cycle. */
   const LONG_PROGRAM = [
     { id: 'long-base-out', jointId: 'baseYaw', angleDeg: 30 },
     { id: 'long-base-back', jointId: 'baseYaw', angleDeg: 150 },
+    { id: 'long-return', jointId: 'baseYaw', angleDeg: 30 },
+    { id: 'long-sweep', jointId: 'baseYaw', angleDeg: 150 },
+    { id: 'long-grip', jointId: 'gripper', angleDeg: 100 },
+    { id: 'long-release', jointId: 'gripper', angleDeg: 50 },
     { id: 'long-shoulder', jointId: 'shoulder', angleDeg: 150 },
     { id: 'long-elbow', jointId: 'elbow', angleDeg: 17.5 },
   ];
 
-  /** The e2e suite's collision: rolling the shoulder to its limit hits the head. */
+  /** The e2e suite's collision: turn toward the head and lower the shoulder. */
   const COLLIDING_PROGRAM = [
-    { id: 'reckless-roll', jointId: 'shoulderRoll', angleDeg: -45 },
+    { id: 'face-head', jointId: 'baseYaw', angleDeg: 135 },
+    { id: 'reckless-shoulder', jointId: 'shoulder', angleDeg: 30 },
   ];
 
   it('starts from the same hair and the same arm, whichever is dealt', async () => {
@@ -236,13 +241,13 @@ describe('every practice item is an interchangeable opener', () => {
       const long = new SimulationEngine(challenge, new LocalScoreProvider());
       const scored = await runHeadless(long, compiledProgram(LONG_PROGRAM));
       expect(long.getSnapshot().status, summary.id).toBe('completed');
-      expect(long.getSnapshot().metrics.executedCommandCount, summary.id).toBe(4);
+      expect(long.getSnapshot().metrics.executedCommandCount, summary.id).toBe(LONG_PROGRAM.length);
       expect(scored, summary.id).toBeDefined();
 
       const crash = new SimulationEngine(challenge, new LocalScoreProvider());
       const unscored = await runHeadless(crash, compiledProgram(COLLIDING_PROGRAM));
       expect(crash.getSnapshot().status, summary.id).toBe('error');
-      expect(crash.getSnapshot().metrics.executedCommandCount, summary.id).toBe(0);
+      expect(crash.getSnapshot().metrics.executedCommandCount, summary.id).toBe(1);
       // A halted run is not scored at all, which is what the e2e asserts by the
       // absence of the score panel.
       expect(unscored, summary.id).toBeUndefined();

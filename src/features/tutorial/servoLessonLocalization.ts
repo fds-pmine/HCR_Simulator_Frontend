@@ -16,12 +16,12 @@ interface LocalizedServoSeed {
 const ZH_CN_SERVO_SEEDS: Readonly<Record<string, LocalizedServoSeed>> = {
   'lesson-1-first-cut': {
     name: '1 · 第一次切割',
-    description: '所有舵机都从 90° 开始。只需一条 X 轴命令即可完成第一次切割。',
-    goal: '确认 X、Y、Z、B、E 均显示 90°，再将 X · 底座偏航设为 120°。',
+    description: '舵机从各自的 Home 角度开始。只需一条 X 轴命令即可完成第一次切割。',
+    goal: '确认 X/Y/Z/B 显示 90°、E 显示 50°，再将 X · 底座偏航设为 120°。',
     concepts: [
       '舵机角度是绝对目标值。120° 表示让 X 移到 120°，不是在当前角度上增加 120°。',
       'X · 底座偏航会带动整条机械臂绕头部旋转。',
-      '校准后的全 90° Home 姿势与头部保持安全距离，适合完成这次短扫掠。',
+      '校准后的 Home 姿势与头部保持安全距离，适合完成这次短扫掠。',
       'X 已经位于 90°，再次发送 90° 不会产生移动。',
     ],
     activities: [
@@ -33,7 +33,7 @@ const ZH_CN_SERVO_SEEDS: Readonly<Record<string, LocalizedServoSeed>> = {
   },
   'lesson-2-clear-the-head': {
     name: '2 · 继续扫掠',
-    description: '仍从全 90° Home 开始，让 X 比上一课多扫掠 10°。',
+    description: '仍从同一个 Home 姿势开始，让 X 比上一课多扫掠 10°。',
     goal: '将 X · 底座偏航设为 130°，并与第一课切除的体素进行比较。',
     concepts: [
       '起点同为 90° 时，较大的 X 绝对目标值会形成更长的扫掠。',
@@ -68,7 +68,7 @@ const ZH_CN_SERVO_SEEDS: Readonly<Record<string, LocalizedServoSeed>> = {
   'lesson-4-elbow': {
     name: '4 · 找到边缘',
     description: '十体素带之外还有最后一个边缘体素。',
-    goal: '将 X · 底座偏航设为 145°，其他舵机保持 90°。',
+    goal: '将 X · 底座偏航设为 145°，其他轴保持在 Home。',
     concepts: [
       '目标边缘由切刀扫过的体积决定，不能只凭相机画面估计。',
       '本课应以实时 X 数值作为舵机目标的准确信息。',
@@ -135,7 +135,7 @@ const ZH_CN_SERVO_SEEDS: Readonly<Record<string, LocalizedServoSeed>> = {
   },
   'lesson-8-full-cut': {
     name: '8 · 两条工作带',
-    description: '从全 90° Home 开始，组合较低的 Z 工作带与较高的 B 工作带。',
+    description: '从 Home 姿势开始，组合较低的 Z 工作带与较高的 B 工作带。',
     goal: '用 Z = 95°、X = 135° 切除较低工作带。将 X 和 Z 复位到 90°，再设置 B = 105°，最后让 X 再次扫掠到 135°。',
     concepts: [
       '处理多条工作带时，需要明确安排各个绝对舵机状态之间的过渡。',

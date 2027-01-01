@@ -8,6 +8,7 @@ import {
   evaluateCutterGridSyncPtpV4,
 } from '../../src/features/cutter-grid/compactPtpV4';
 import { planCutterGridCompactPtpV4 } from '../../src/features/cutter-grid/compactPtpPlannerV4';
+import { createInitialJointAngles } from '../../src/features/robot/kinematics';
 import { calculateScore } from '../../src/features/scoring/scoring';
 import {
   CUTTER_GRID_GLOBAL_IK_REGRESSION_FINAL_COORD,
@@ -56,6 +57,27 @@ describe('Cutter Grid compact PTP V4 geometry', () => {
     const adaptive = certifyCutterGridSyncPtpAdaptiveV4(challenge, primitive);
     expect(adaptive).toMatchObject({ valid: true });
     if (adaptive.valid) expect(adaptive.samples.length).toBeGreaterThan(2);
+  });
+
+  it('keeps roundoff at the shoulder limit playable but rejects a real overshoot', () => {
+    const home = createInitialJointAngles(challenge.robotConfig);
+    const primitive = createCutterGridSyncPtpPrimitiveV4(
+      challenge,
+      { ...home, shoulderRoll: 44.99999999999999 },
+      { ...home, shoulderRoll: 45 },
+      282,
+    );
+    expect(certifyCutterGridSyncPtpAdaptiveV4(challenge, primitive).valid).toBe(true);
+    for (let ms = 0; ms <= primitive.durationMs; ms++) {
+      const { shoulderRoll } = evaluateCutterGridSyncPtpV4(challenge, primitive, ms).jointAngles;
+      expect(shoulderRoll).toBeLessThanOrEqual(45);
+    }
+
+    primitive.start.jointVelocitiesDegPerSec.shoulderRoll = 1;
+    expect(certifyCutterGridSyncPtpAdaptiveV4(challenge, primitive)).toMatchObject({
+      valid: false,
+      reason: 'joint-limit',
+    });
   });
 
   it('rejects a head-colliding compact PTP before it can become a primitive', () => {

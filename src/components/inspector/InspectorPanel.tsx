@@ -15,6 +15,7 @@ import type { CutterGridPlannerSource } from '../../features/cutter-grid/planner
 import {
   SERVO_AXIS_ORDER,
   servoAnglesFromJointAngles,
+  servoJoints,
 } from '../../features/robot/servoMapping';
 import { useLocalization } from '../../features/preferences/localization';
 import { DEFAULT_CHALLENGE_ID } from '../../data/challenges/defaultChallenge';
@@ -43,7 +44,7 @@ const STATUS_KEYS = {
 } as const;
 
 const SERVO_AXIS_KEYS = {
-  X: 'baseYaw', Y: 'shoulder', Z: 'elbow', B: 'wrist', E: 'cutterParked',
+  X: 'baseYaw', Y: 'shoulder', Z: 'elbow', B: 'wrist', E: 'gripper',
 } as const;
 
 export function InspectorPanel({
@@ -69,7 +70,7 @@ export function InspectorPanel({
     snapshot.jointAngles,
   );
   const jointByServoAxis = new Map(
-    challenge.robotConfig.joints.flatMap((joint) =>
+    servoJoints(challenge.robotConfig).flatMap((joint) =>
       joint.servo ? [[joint.servo.axis, joint] as const] : [],
     ),
   );
@@ -203,19 +204,20 @@ export function InspectorPanel({
         <div className="servo-angle-grid">
           {SERVO_AXIS_ORDER.map((axis) => {
             const joint = jointByServoAxis.get(axis);
+            const label = t(SERVO_AXIS_KEYS[axis]);
             return (
               <div
                 className={`servo-angle-cell ${
                   joint?.id === snapshot.activeJointId ? 'is-active' : ''
                 }`}
                 key={axis}
-                title={joint ? `${axis} · ${joint.name}` : `${axis} · Cutter (parked)`}
+                title={`${axis} · ${joint?.name ?? label}`}
               >
                 <strong>{axis}</strong>
                 <output data-testid={`servo-angle-${axis}`}>
                   {formatNumber(servoAngles[axis], 1)}°
                 </output>
-                <small>{t(SERVO_AXIS_KEYS[axis])}</small>
+                <small>{label}</small>
               </div>
             );
           })}
@@ -225,9 +227,9 @@ export function InspectorPanel({
       <section className="inspector-section">
         <div className="section-heading">
           <span>{t('modelState')}</span>
-          <span>{t('simulationOnly')}</span>
+          {cutterGrid && <span>{t('simulationOnly')}</span>}
         </div>
-        <div className="joint-list">
+        {cutterGrid && <div className="joint-list">
           {simulationOnlyJoints.map((joint) => (
             <div
               className={`joint-row ${
@@ -242,7 +244,7 @@ export function InspectorPanel({
               <output>{formatNumber(snapshot.jointAngles[joint.id], 1)}°</output>
             </div>
           ))}
-        </div>
+        </div>}
         <div className="coordinate-readout">
           <span>{t('endEffector')}</span>
           <div>

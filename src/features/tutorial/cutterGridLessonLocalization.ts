@@ -178,7 +178,7 @@ const ZH_TW_GRID_SEEDS: Readonly<Record<string, LocalizedGridSeed>> = {
       '認證路徑結合 X、Y、Z 移動，準確切除十一個目標體素。',
       '「執行」、「測試」與「單步執行」會重用同一個凍結 V4 計畫，因此最終切割結果必須一致。',
       '要達到 100 完成度，必須切除所有目標頭髮，而且不能改變安全契約。',
-      'Challenge 的安全初始姿勢與連接硬體時使用的全 90° Home 姿勢並不相同。',
+      'Challenge 的安全初始姿勢與連接硬體時使用的 Home 姿勢並不相同。',
     ],
     activities: [
       '逐一追蹤九積木塊參考路徑的所有路點。',

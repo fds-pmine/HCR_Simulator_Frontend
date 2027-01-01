@@ -223,7 +223,7 @@ function registerArmHandlers() {
   handle('arm:read-angles', () => arm.readAngles())
   handle('arm:home', () => {
     requireStopped()
-    return arm.home()
+    return arm.homeWithOpenGripper()
   })
 
   /**

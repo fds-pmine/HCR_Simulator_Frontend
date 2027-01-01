@@ -20,7 +20,7 @@ describe('ArmDock V4 boundary', () => {
       setAddress: async (value: string) => ({ ok: true, value }),
       check: async () => ({ ok: true, value: { runtime: 'test' } }),
       discover: async () => ({ ok: true, value: { station: 'connected' } }),
-      readAngles: async () => ({ ok: true, value: {} }),
+      readAngles: async () => ({ ok: true, value: { X: 90, Y: 90, Z: 90, B: 90, E: 90 } }),
       home: async () => ({ ok: true, value: {} }),
       run: async () => {
         run();
@@ -41,8 +41,9 @@ describe('ArmDock V4 boundary', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'ARM' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Test' }));
-    await screen.findByText(/BACKEND CONNECTED/);
+    await screen.findByDisplayValue('192.168.4.1');
+    fireEvent.click(screen.getByRole('button', { name: 'Connect' }));
+    await screen.findByText(/ARM CONNECTED/);
     fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
 
     await screen.findByText(/V4 is simulation-only/);
@@ -52,7 +53,7 @@ describe('ArmDock V4 boundary', () => {
   it('shows the firmware angles and refreshes them after Home', async () => {
     const home = vi.fn(async () => ({
       ok: true as const,
-      value: { X: 90, Y: 90, Z: 90, B: 90, E: 90 },
+      value: { X: 90, Y: 90, Z: 90, B: 90, E: 50 },
     }));
     window.hcrArm = {
       available: true,
@@ -84,13 +85,15 @@ describe('ArmDock V4 boundary', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'ARM' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Test' }));
-    await screen.findByText(/SERVO ANGLES: X 45.0° · Y 95.0°/);
+    await screen.findByDisplayValue('192.168.4.1');
+    fireEvent.click(screen.getByRole('button', { name: 'Connect' }));
+    await screen.findByText(/SERVO ANGLES: X 45.0° · Y 95.0° .* E 90.0°/);
+    expect(home).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: 'Home' }));
 
     await screen.findByText(
-      'SERVO ANGLES: X 90.0° · Y 90.0° · Z 90.0° · B 90.0° · E 90.0°',
+      'SERVO ANGLES: X 90.0° · Y 90.0° · Z 90.0° · B 90.0° · E 50.0°',
     );
     expect(home).toHaveBeenCalledOnce();
   });

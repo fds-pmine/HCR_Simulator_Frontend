@@ -15,7 +15,7 @@ import { ProgramExecutor } from '../simulation/programExecutor';
 import { RobotController } from './RobotController';
 import { findRobotHeadCollision, type BlockedHeadCollision } from './headCollision';
 import { computeRobotPose, createInitialJointAngles } from './kinematics';
-import { assertServoRange } from './servoMapping';
+import { assertServoRange, servoJoints } from './servoMapping';
 
 /**
  * The renderer's view of the physical arm.
@@ -164,31 +164,34 @@ const START_POSE_SETTLE_MS = 1500;
  * what keeps a later command from being sent while the previous move is still
  * in flight.
  *
- * The plan begins at the firmware's 90° Home and sends no hidden per-axis
- * staging commands. Every hardware-backed `initialAngleDeg` is therefore 90°,
- * exactly matching the state Electron establishes before the learner's first
- * command. The simulator uses that same all-90° state for Challenge and Reset.
+ * The plan begins at desktop Home: X/Y/Z/B use firmware Home at 90° and E
+ * is commanded open at 50°. Challenge and Reset use the same pose.
  */
 export function buildArmPlan(
   challenge: Challenge,
   commands: readonly RobotCommand[],
 ): ArmPlan {
   const joints = new Map(
-    challenge.robotConfig.joints.map((joint) => [joint.id, joint]),
+    servoJoints(challenge.robotConfig).map((joint) => [joint.id, joint]),
   );
   const angles: Record<JointId, number> = {};
   const steps: ArmStep[] = [{ type: 'home', durationMs: ARM_HOME_SETTLE_MS }];
   const unsupported = new Map<JointId, UnsupportedJoint>();
 
-  for (const joint of challenge.robotConfig.joints) {
+  for (const joint of joints.values()) {
     assertServoRange(joint);
     angles[joint.id] = joint.initialAngleDeg;
   }
 
   // Match arm.formatAngle: safety must check what firmware receives.
-  const hardwareCommands = commands.map((command) => command.type === 'wait'
-    ? command
-    : { ...command, angleDeg: Number(command.angleDeg.toFixed(1)) });
+  const hardwareCommands = commands.map((command) => {
+    if (command.type === 'wait') return command;
+    const joint = joints.get(command.jointId);
+    if (joint && (command.angleDeg < joint.minAngleDeg || command.angleDeg > joint.maxAngleDeg)) {
+      throw new ArmError(`Angle ${command.angleDeg} is outside the range for "${joint.id}".`);
+    }
+    return { ...command, angleDeg: Math.round(command.angleDeg * 10) / 10 };
+  });
   for (const command of hardwareCommands) {
     if (command.type === 'wait') {
       steps.push({ type: 'wait', durationMs: command.durationMs });
@@ -224,7 +227,7 @@ export function buildArmPlan(
   const controller = new RobotController(challenge.robotConfig, constrain);
   const initialCollision = constrain(controller.getPose());
   if (initialCollision) {
-    throw new ArmError(`Firmware Home collides with the simulated head: ${initialCollision.partLabel}. Nothing was sent.`);
+    throw new ArmError(`Home collides with the simulated head: ${initialCollision.partLabel}. Nothing was sent.`);
   }
   const executor = new ProgramExecutor(controller);
   executor.load(hardwareCommands);

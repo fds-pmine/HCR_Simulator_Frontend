@@ -19,6 +19,7 @@ import {
 import { calculateScore, estimateProgramDuration } from '../scoring/scoring';
 import type { RobotPose } from '../robot/kinematics';
 import { RobotController } from '../robot/RobotController';
+import { servoJoints } from '../robot/servoMapping';
 import { findRobotHeadCollision } from '../robot/headCollision';
 import { findSweptVoxelHits } from '../voxel/contactDetection';
 import type {
@@ -522,7 +523,7 @@ export class SimulationEngine {
       executedCommandCount: 0,
       estimatedDurationMs: estimateProgramDuration(
         compiled.runtimeCommands,
-        this.challenge.robotConfig.joints,
+        servoJoints(this.challenge.robotConfig),
       ),
     };
     this.addLog(

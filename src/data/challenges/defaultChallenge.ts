@@ -1,3 +1,4 @@
+import { GRIPPER_OPEN_DEG, SERVO_LIMITS } from '../../features/robot/servoMapping';
 import { generateDefaultHairstyles } from '../../features/voxel/hairGenerator';
 import type { ChallengeDefinition } from '../../types/domain';
 import { starterWorkspaceState } from './starterWorkspace';
@@ -14,8 +15,8 @@ export const defaultChallengeDefinition: ChallengeDefinition = {
     // "symmetric neat crop", which the arm cannot cut, and offered no way in —
     // so the honest reading of a low score was "this is broken", not "try
     // something else".
-    'Eleven voxels on the crown have to come off, and nothing else. Every ' +
-    'hardware motor starts at 90°. Sweep X · Base Yaw from 90° to 150° while ' +
+    'Eleven voxels on the crown have to come off, and nothing else. ' +
+    'Sweep X · Base Yaw from 90° to 150° while ' +
     'leaving Y, Z, B, and E at Home. Finish the Lessons if you want the motion ' +
     'broken down step by step.',
   robotConfig: {
@@ -81,6 +82,16 @@ export const defaultChallengeDefinition: ChallengeDefinition = {
         servo: { axis: 'B', centerDeg: 90, direction: 1, offsetDeg: -80 },
       },
     ],
+    gripper: {
+      id: 'gripper',
+      name: 'Gripper',
+      axis: 'y',
+      minAngleDeg: SERVO_LIMITS.E.minDeg,
+      maxAngleDeg: SERVO_LIMITS.E.maxDeg,
+      initialAngleDeg: GRIPPER_OPEN_DEG,
+      speedDegPerSec: 60,
+      servo: { axis: 'E', centerDeg: SERVO_LIMITS.E.homeDeg, direction: 1, offsetDeg: 0 },
+    },
     geometry: {
       basePosition: [0, 0, 0],
       shoulderHeight: 0.4,

@@ -60,7 +60,7 @@ describe('choosing a challenge', () => {
       format: 'solo',
       crewScoring: 'sum',
       programmingMode: 'servo',
-      challengeId: 'cap-trim-aaa',
+      challengeRef: { challengeId: 'cap-trim-aaa', version: 1 },
     });
   });
 

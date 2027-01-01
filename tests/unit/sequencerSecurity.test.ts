@@ -17,6 +17,7 @@ function sequencerWithMockArm() {
     axisName: armValidation.axisName,
     formatAngle: armValidation.formatAngle,
     home: vi.fn<() => Promise<Record<string, number>>>().mockResolvedValue({}),
+    homeWithOpenGripper: vi.fn<() => Promise<Record<string, number>>>().mockResolvedValue({}),
     setAngles: vi.fn<typeof armValidation.setAngles>().mockResolvedValue({}),
   };
   const module = { exports: {} };
@@ -38,7 +39,7 @@ describe('arm sequencer cancellation and shutdown', () => {
     'aborts during an awaited %s without starting its hold or next command', async (pendingStep) => {
       const { arm, sequencer } = sequencerWithMockArm();
       const pending = deferred();
-      if (pendingStep === 'home') arm.home.mockReturnValueOnce(pending.promise);
+      if (pendingStep === 'home') arm.homeWithOpenGripper.mockReturnValueOnce(pending.promise);
       else arm.setAngles.mockReturnValueOnce(pending.promise);
       const steps: ArmStep[] = [
         { type: 'home', durationMs: pendingStep === 'home' ? 60_000 : 0 },
@@ -67,7 +68,7 @@ describe('arm sequencer cancellation and shutdown', () => {
     'waits for an in-flight %s before issuing shutdown Home', async (pendingStep) => {
       const { arm, sequencer } = sequencerWithMockArm();
       const write = deferred();
-      if (pendingStep === 'home') arm.home.mockReturnValueOnce(write.promise);
+      if (pendingStep === 'home') arm.homeWithOpenGripper.mockReturnValueOnce(write.promise);
       else arm.setAngles.mockReturnValueOnce(write.promise);
       const running = sequencer.run([
         { type: 'home', durationMs: 0 },
@@ -76,13 +77,14 @@ describe('arm sequencer cancellation and shutdown', () => {
       if (pendingStep === 'move') await vi.advanceTimersByTimeAsync(0);
       const parking = sequencer.shutdown();
       await vi.advanceTimersByTimeAsync(0);
-      expect(arm.home).toHaveBeenCalledTimes(1);
+      expect(arm.homeWithOpenGripper).toHaveBeenCalledOnce();
+      expect(arm.home).not.toHaveBeenCalled();
 
       write.resolve();
       await vi.advanceTimersByTimeAsync(0);
       await parking;
 
-      expect(arm.home).toHaveBeenCalledTimes(2);
+      expect(arm.home).toHaveBeenCalledOnce();
       expect(vi.getTimerCount()).toBe(0);
       await expect(running).resolves.toMatchObject({ aborted: true });
     },

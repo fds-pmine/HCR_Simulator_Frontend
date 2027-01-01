@@ -23,7 +23,7 @@ import type {
 
 export interface ChallengeProvider {
   listChallenges(): Promise<ChallengeSummary[]>;
-  getChallenge(id: string): Promise<Challenge>;
+  getChallenge(id: string, version?: number): Promise<Challenge>;
 }
 
 export interface ScoreProvider {

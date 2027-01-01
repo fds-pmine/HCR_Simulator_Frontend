@@ -72,7 +72,7 @@ Do this on the actual machine, in the actual browser, on the PRACTICE build. It 
 
 1. Start the PRACTICE Vite (§1.3, terminal B). Open `http://localhost:5173`.
 2. Clear the consent screen. Home → **Solo Practice**.
-3. Confirm the header reads **1 · First Cut** and the description reads *"Every motor starts at 90°. One X-axis command makes the first cut."* (`lessons.ts:80-81`).
+3. Confirm the header reads **1 · First Cut** and the description reads *"Start at Home. One X-axis command makes the first cut."* (`lessons.ts:80-81`).
 4. Drag **one** `Set joint angle` block. Joint **X · Base Yaw**, angle **120**. Press **Test**.
 5. Confirm the Inspector reads exactly: **Source Blocks 1 · Executed Commands 1 · Estimated Duration 0.50s · Completion 100 · Program Efficiency 100 · Time 100 · FINAL SCORE 100.0**.
 6. **Write down the Current Voxels number.** It equals Target Voxels. Put that number on slide 14 and on the board tomorrow — it is the one figure in P1.1 you should read off a real machine rather than derive.
@@ -204,7 +204,7 @@ They missed class 1 entirely. **Do not try to catch them up on the Lessons track
 5. **Part 2.** They compete normally. **No handicap** — see P2.0, they are crewed with their partner instead.
 6. **Part 3.** They hold the pen on the Challenge Spec Sheet. Making the veteran explain is the whole point.
 
-**Done looks like:** by 0:35 each newcomer has finished the Control Modes tutorial and can state the Home pose (all five hardware axes at 90°) without looking.
+**Done looks like:** by 0:35 each newcomer has finished the Control Modes tutorial and can state the Home pose (X/Y/Z/B at 90°, E open at 50°) without looking.
 **Fallback:** if the tutorial stalls on either machine, drop it. Hand them §9.2 and put them straight on Solo Practice item 1, whose answer is one block: **X · Base Yaw = 120°**. They lose nothing Part 2 needs.
 
 ---
@@ -303,7 +303,7 @@ Announce the ladder and run a visible countdown. **Do not read the answers out.*
 **Extensions — this is the real content for a fast class, and it is where class 1's spare hour goes:**
 
 - **E1 · Beat the reference on blocks.** Impossible on item 9; finding out *why* is the exercise. Prove in writing that no program can beat `programCost 1.25`.
-- **E2 · Use the joint nobody has used.** `Shoulder Roll` appears in no lesson and has no servo — five servos exist and none rolls the shoulder (`defaultChallenge.ts:36-47`). Report one finding about the swept path.
+- **E2 · Try the gripper.** Set `E · Gripper` to 95° and back to 50°. Compare the jaw opening, tool centre and elapsed time.
 - **E3 · Make `Repeat` earn its place.** Build a program where a `repeat` beats the flat equivalent. `sourceBlockCount` counts the repeat block itself (`programCompiler.ts:69-71`), so it must save more than it costs.
 - **E4 · Servo/geometric conversion.** Using `servoDeg = centerDeg + direction × (geometricDeg − offsetDeg)` (`src/features/robot/servoMapping.ts:33-34`) and `baseYaw`'s mapping `{ axis: 'X', centerDeg: 90, direction: 1, offsetDeg: −45 }` (`defaultChallenge.ts:34`), compute the geometric angle for servo 150°. The app never asks this anywhere.
 - **E5 · Re-derive item 8's 69.9 for item 5 and item 7.** Both are 87.5. Show why two different programs with different durations land on the same number. (Answer: both clamp Time at 100.)
@@ -497,7 +497,7 @@ Everyone switches back to **`http://<IP>:5173`** (PRACTICE) at Break 2.
 
 - **X1 · Break someone else's challenge.** Swap sheets. Find a *different* program that also scores 100 on their target. If you find one, their challenge has more than one answer — is that good or bad? Argue it.
 - **X2 · Design an anti-challenge.** Write a challenge where the naive one-block sweep scores *worse than doing nothing*. This is not hypothetical: the old shipped starter scored 84.65 against 89.21 for running nothing at all (`hairGenerator.ts:20-31`). Reproduce that failure mode deliberately and explain it.
-- **X3 · Write the missing lesson.** `wait` is never practised in Servo mode, `repeat` is never the answer to any servo lesson, and `Shoulder Roll` appears in none. Draft the 20-section outline that fixes one of those gaps.
+- **X3 · Write the missing lesson.** `wait` is never practised in Servo mode, `repeat` is never the answer to any servo lesson, and `E · Gripper` appears in no solution. Draft the 20-section outline that fixes one of those gaps.
 
 **Fallback:** if the app is unusable, this runs **entirely on paper** with no loss — steps 1, 2, 4, 5 and 6 need no computer. Step 3 becomes "state your prediction and mark it unverified."
 
@@ -603,8 +603,8 @@ Everyone switches back to **`http://<IP>:5173`** (PRACTICE) at Break 2.
 > **Y · Shoulder** — leave at 90 today. 30–150°, 45°/s.
 > **Z · Elbow** — selects the **lower** working band. 17.5–162.5°, 60°/s.
 > **B · Wrist** — selects the **upper** working band. 0–180°, 75°/s.
-> **E** — the cutter. Parked at 90; actuation is not modelled.
-> **Shoulder Roll** — simulation only. No servo, no lesson, no mapping.
+> **E · Gripper** — 45–100°, 60°/s in simulation. Desktop Home opens it to 50°.
+> **Shoulder Roll** — Cutter Grid simulation only. No servo mapping.
 > Buttons: **Test** (instant score, no animation) · **Run** · **Step** · **Stop** (*clears the score*) · **Reset** · **Submit** (advances Solo Practice; sends your program in Versus).
 > Inspector: Current Voxels · Target Voxels · Source Blocks · Executed Commands · Estimated Duration · Completion · Program Efficiency · Time · FINAL SCORE.
 > The screen calls the main challenge **Crown Trim**. The host's dropdown calls it **Neat Short Haircut**. Same thing.

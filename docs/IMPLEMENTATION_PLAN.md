@@ -139,7 +139,7 @@ Phase exit: robot animation, Hair deletion, and target preview match engine stat
 - [x] Display joints, end-effector position, voxels, program metrics, and result breakdowns.
 - [x] Implement collapsible panels, keyboard focus, disabled buttons, and the 1280×720 fallback layout.
 - [x] Standardize English copy across the workbench, Blockly, logs, errors, fallback interfaces, and accessibility labels, using the joint display names `Base Yaw`, `Shoulder Roll`, `Shoulder`, `Elbow`, and `Wrist`.
-- [x] Calibrate a safe example program with nonzero `shoulderRoll` so it finishes naturally with Completion Score ≥80.
+- [x] Use a safe X-axis sweep from Home as the Servo reference program.
 
 Phase exit: a person can complete the full flow from loading, running, and debugging to scoring and resetting.
 
@@ -214,7 +214,8 @@ Phase exit: the feature branch is ready for review, with direct evidence for eve
 - [x] Add an eight-step Cutter Grid guide that checks real Cutter Grid IR step by step along the certified five-segment path and completes the final practical steps with actual Test scoring.
 - [x] Expand Cutter Grid Lessons from five to ten lessons, each with at least twenty sections; add reverse moves, Waypoint Wait, path ordering, program compression, and certified complete cutting, with previous/next section navigation and continuous progression to the next lesson.
 - [x] Expand each of the eight Servo Angles Lessons to at least twenty sections, keeping the actual 100 Completion scoring gate in section 20 and resetting section progress on the next lesson.
-- [x] Add a `Grid → Servo Angles` transition demonstration to Tutorial, reusing the real dual-mode Workbench, separate Workspaces, Grid Inspector, and Servo telemetry; standardize the initial state as X/Y/Z/B/E = 90°, calibrate the safe geometric pose corresponding to 90° through `servo.offsetDeg`, show X/Y/Z/B live in Inspector (E parked 90°), and insert no hidden pose commands into Electron Servo plans.
+- [x] Add a `Grid → Servo Angles` transition demonstration to Tutorial, reusing the real dual-mode Workbench, separate Workspaces, Grid Inspector, and Servo telemetry. Desktop Home and the simulated start pose use X/Y/Z/B at 90° and E open at 50°. Electron uses the existing `/api/angles` route.
+- [x] Use X/Y/Z/B/E for Blockly, live telemetry and hardware playback. Model E as a separate gripper so the certified Grid chain retains shoulder roll without exposing it as a motor.
 - [x] Cover pure lesson checks, selection/routing UI, and complete certified path planning and scoring with E2E tests; preserve Cutter Grid-only isolation from Servo/backend paths.
 
 Phase exit: first-time users can complete a real certified Grid path without using Servo angles and continue through ten progressive lessons.

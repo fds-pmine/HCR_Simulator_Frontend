@@ -14,8 +14,8 @@ import type {
  *
  * Every angle a learner reads or types — block fields, joint limits, the
  * inspector — is the number the physical servo is commanded to, exactly as
- * `hcr-fw` defines it: 0–180°, home 90°. That was not true before. The
- * simulator used a signed, joint-centric convention (`baseYaw` −60…60°, home
+ * `hcr-fw` defines it. The simulator used to use a signed, joint-centric
+ * convention (`baseYaw` −60…60°, home
  * −45°), so the same arm pose had two different numbers depending on whether
  * you were looking at the game or at the arm, and neither one told you what the
  * other would do.
@@ -42,9 +42,8 @@ import type {
  *
  * Both describe how a servo was physically mounted, and neither can be read off
  * the source. `direction` is which way the output shaft turns relative to the
- * model; `offsetDeg` is the geometric pose the arm holds when every servo is at
- * its 90° home — which depends on how the horns were splined during assembly,
- * since the arm is built with all servos at 90° (`ESP8266/H.txt`).
+ * model; `offsetDeg` is the geometric angle the joint holds at its servo Home,
+ * which depends on how the horn was splined during assembly.
  *
  * The values shipped today are **placeholders** carried over from
  * `hcr-backend/docs/05-EMBEDDED.md` §3, where each `offsetDeg` was set to the
@@ -76,23 +75,28 @@ export const SERVO_LIMITS: Readonly<
   Y: { minDeg: 0, maxDeg: 180, homeDeg: 90 },
   Z: { minDeg: 0, maxDeg: 180, homeDeg: 90 },
   B: { minDeg: 0, maxDeg: 180, homeDeg: 90 },
-  // The gripper. `E` is the one axis with a restricted throw, and v1 does not
-  // model opening and closing the scissors, so nothing drives it — the firmware
-  // parks it at home and it stays there.
   E: { minDeg: 45, maxDeg: 100, homeDeg: 90 },
 };
 
 /** Firmware order used by its status payload and physical control surface. */
 export const SERVO_AXIS_ORDER: readonly ServoAxisId[] = ['X', 'Y', 'Z', 'B', 'E'];
+export const GRIPPER_OPEN_DEG = 50;
+
+/** Only hardware axes are programmable. Roll belongs to Cutter Grid. */
+export function servoJoints({ joints, gripper }: Challenge['robotConfig']): JointConfig[] {
+  const available = gripper ? [...joints, gripper] : joints;
+  return SERVO_AXIS_ORDER.flatMap((axis) =>
+    available.filter((joint) => joint.servo?.axis === axis),
+  );
+}
 
 /**
  * Project the simulator's current joint state onto the five names used by the
  * firmware and Electron bridge.
  *
  * Joint state for mapped joints is already stored in servo degrees, so this is
- * deliberately a name mapping rather than another geometric conversion. `E`
- * has no simulated joint in v1 and therefore remains at the firmware Home
- * value until cutter actuation is modelled.
+ * deliberately a name mapping rather than another geometric conversion.
+ * Grid waypoints omit the gripper, which stays at desktop Home.
  */
 export function servoAnglesFromJointAngles(
   robotConfig: Challenge['robotConfig'],
@@ -101,8 +105,9 @@ export function servoAnglesFromJointAngles(
   const angles = Object.fromEntries(
     SERVO_AXIS_ORDER.map((axis) => [axis, SERVO_LIMITS[axis].homeDeg]),
   ) as Record<ServoAxisId, number>;
+  angles.E = GRIPPER_OPEN_DEG;
 
-  for (const joint of robotConfig.joints) {
+  for (const joint of servoJoints(robotConfig)) {
     if (!joint.servo) continue;
     const value = jointAngles[joint.id];
     if (Number.isFinite(value)) {
@@ -123,8 +128,8 @@ export function servoJointLabel(joint: JointConfig): string {
  * # Procedure, per axis
  *
  * 1. Home the arm, then read back what it holds:
- *    `curl "http://<arm>/api/angles?X=90&Y=90&Z=90&B=90"`
- * 2. With every servo at 90°, measure the geometric angle of the joint you are
+ *    `curl "http://<arm>/api/home"`
+ * 2. At Home, measure the geometric angle of the arm joint you are
  *    calibrating — the arm's own convention: 0° is the link pointing straight
  *    out along +X, positive is counter-clockwise. A protractor against the link
  *    is enough; this only has to be good to a degree or two. That is
@@ -209,11 +214,11 @@ export function assertServoRange(joint: JointConfig): void {
     return;
   }
   const limits = SERVO_LIMITS[servo.axis];
-  if (joint.initialAngleDeg !== limits.homeDeg) {
+  const initial = servo.axis === 'E' ? GRIPPER_OPEN_DEG : limits.homeDeg;
+  if (joint.initialAngleDeg !== initial) {
     throw new Error(
-      `Joint "${joint.id}" must initialize servo ${servo.axis} at its ` +
-        `${limits.homeDeg}° firmware Home, not ${joint.initialAngleDeg}°; ` +
-        'calibrate the model geometry instead of adding a second start pose.',
+      `Joint "${joint.id}" must initialize servo ${servo.axis} at its ${initial}° ` +
+        `${servo.axis === 'E' ? 'desktop' : 'firmware'} Home, not ${joint.initialAngleDeg}°.`,
     );
   }
   for (const angle of [
