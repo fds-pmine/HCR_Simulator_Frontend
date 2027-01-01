@@ -1,0 +1,41 @@
+import { expect, test } from '@playwright/test';
+
+test('Open Stage edits code locally and preserves blocks on failed imports', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const posts: string[] = [];
+  page.on('request', request => {
+    if (request.method() === 'POST') posts.push(request.url());
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: /Open Stage/ }).click();
+  await expect(page.getByTestId('simulator-canvas')).toHaveAttribute('data-render-state', 'ready');
+  await expect(page.locator('.target-toggle,.result-section,.arm-dock')).toHaveCount(0);
+  const code = page.getByRole('button', { name: 'Copy / paste code' });
+  const text = page.getByRole('textbox');
+  const blocks = page.locator('.blocklyBlockCanvas .blocklyDraggable');
+  await expect(blocks).toHaveCount(0);
+  await code.click();
+  await page.evaluate(() => navigator.clipboard.writeText('Y78Z70B76 X120 R2{E80 W100}'));
+  await page.getByRole('button', { name: 'Paste', exact: true }).click();
+  await expect(text).toHaveValue(/X120/);
+  await page.getByRole('button', { name: 'Load blocks' }).click();
+  await expect(blocks).toHaveCount(7);
+  await expect(page.getByTestId('simulation-status')).toHaveText('Idle');
+  await code.click();
+  await page.getByRole('button', { name: 'Copy', exact: true }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await text.inputValue());
+  await text.fill('E110');
+  await page.getByRole('button', { name: 'Replace blocks' }).click();
+  await expect(page.getByRole('alert')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(blocks).toHaveCount(7);
+  await page.getByTestId('step-button').click();
+  await expect(page.getByTestId('simulation-status')).toHaveText('Paused');
+  await expect(code).toBeDisabled();
+  await page.getByTestId('resume-button').click();
+  await expect(page.getByTestId('simulation-status')).toHaveText('Completed');
+  await expect(page.getByTestId('servo-angle-X')).toHaveText('120.0°');
+  await expect(page.getByTestId('servo-angle-E')).toHaveText('80.0°');
+  await expect(page.getByTestId('executed-command-count')).toHaveText('8');
+  expect(posts).toEqual([]);
+});

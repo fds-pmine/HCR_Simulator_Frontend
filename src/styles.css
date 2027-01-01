@@ -750,6 +750,46 @@ input:focus-visible {
   gap: 5px;
 }
 
+.stage-code {
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.stage-code > button {
+  justify-content: center;
+  width: 100%;
+  background: var(--cyan-soft);
+  color: var(--cyan);
+}
+
+.stage-code dialog {
+  width: min(600px, 94vw);
+  max-height: 94dvh;
+  padding: 20px;
+  border: 1px solid var(--panel-border-strong);
+  border-radius: 14px;
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.stage-code dialog::backdrop { background: rgb(0 0 0 / 45%); }
+.stage-code h2 { margin: 0; font-size: 1.2rem; }
+.stage-code p { font-size: var(--font-sm); line-height: 1.6; }
+.stage-code [role="alert"] { color: var(--danger); overflow-wrap: anywhere; }
+
+.stage-code textarea {
+  width: 100%;
+  height: min(36dvh, 320px);
+  margin-bottom: 12px;
+  padding: 12px;
+  border: 1px solid var(--panel-border-strong);
+  border-radius: 8px;
+  background: var(--surface-sunken);
+  color: var(--ink);
+  font: 16px/1.6 monospace;
+  resize: vertical;
+}
+
 .blockly-editor {
   position: relative;
   min-height: 0;
@@ -1670,10 +1710,14 @@ input:focus-visible {
 
 .home__modes {
   display: grid;
-  /* Wide enough for four cards abreast; auto-fit drops to 2 then 1. */
-  width: min(1180px, 100%);
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  width: min(1300px, 100%);
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
   gap: 14px;
+}
+
+.mode-card--stage .mode-card__icon {
+  color: var(--orange);
+  background: color-mix(in oklch, var(--warn) 12%, transparent);
 }
 
 .mode-card {

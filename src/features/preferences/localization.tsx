@@ -39,6 +39,11 @@ const EN_MESSAGES = {
   lessonsBody: 'Ten Cutter Grid and eight Servo Angles lessons with required quizzes and Blockly practice.',
   practise: 'Practice →',
   solo: 'Solo Practice',
+  openStage: 'Open Stage',
+  stageBody: 'Move all five axes on an empty stage. Build with blocks or paste code. No scoring.',
+  stageCode: 'Copy / paste code',
+  stageHint: 'X Y Z B E: degrees. W100: wait 100 ms. R2{…}: repeat twice. Up to 500 commands. Loading does not run the arm.',
+  copy: 'Copy', paste: 'Paste', loadBlocks: 'Load blocks', replaceBlocks: 'Replace blocks',
   soloBody: 'Finish one challenge and the next adapts to how you are doing.',
   start: 'Start →',
   versus: 'Versus Round',
@@ -384,6 +389,9 @@ const EN_MESSAGES = {
 const MESSAGES: Record<AppLocale, Partial<Record<MessageKey, string>>> = {
   en: EN_MESSAGES,
   'zh-CN': {
+    openStage: '自由舞台', stageBody: '空舞台，五轴自由编程。拖动积木或粘贴代码，不计分。', stageCode: '复制 / 粘贴代码',
+    stageHint: 'X Y Z B E 表示角度，W100 等待 100 毫秒，R2{…} 重复两次。展开后最多 500 条指令。载入后不会自动运行。',
+    copy: '复制', paste: '粘贴', loadBlocks: '载入积木', replaceBlocks: '替换积木',
     newPlayer: '新玩家 / 不是你？', appErrorTitle: '发生了错误', appErrorBody: '返回菜单即可恢复。未保存的操作可能丢失。',
     language: '语言', player: '玩家', tagline: '编程控制机械臂，修剪发型，挑战时间。',
     tutorial: '教程', tutorialBody: '学习网格路径、舵机角度，以及两种控制方式如何衔接。', learn: '开始学习 →',
@@ -422,6 +430,9 @@ const MESSAGES: Record<AppLocale, Partial<Record<MessageKey, string>>> = {
     keepPractising: '继续练习', nextChallengeIn: '下一题还有', practiceSessions: '轮练习',
   },
   'zh-TW': {
+    openStage: '自由舞台', stageBody: '空白舞台，五軸自由編程。拖曳積木或貼上程式碼，不計分。', stageCode: '複製 / 貼上程式碼',
+    stageHint: 'X Y Z B E 表示角度，W100 等待 100 毫秒，R2{…} 重複兩次。展開後最多 500 條指令。載入後不會自動執行。',
+    copy: '複製', paste: '貼上', loadBlocks: '載入積木', replaceBlocks: '取代積木',
     newPlayer: '新玩家 / 不是你？', appErrorTitle: '發生錯誤', appErrorBody: '返回選單即可恢復。未儲存的操作可能遺失。',
     language: '語言', player: '玩家', tagline: '編程控制機械臂、修剪髮型、挑戰時間。',
     tutorial: '教學', tutorialBody: '學習網格路徑、伺服角度，以及兩種控制方式如何銜接。', learn: '開始學習 →',
@@ -461,6 +472,9 @@ const MESSAGES: Record<AppLocale, Partial<Record<MessageKey, string>>> = {
     keepPractising: '繼續練習', nextChallengeIn: '下一題還有', practiceSessions: '輪練習',
   },
   'zh-HK': {
+    openStage: '自由舞台', stageBody: '空白舞台，五軸自由編程。拖動積木或貼上程式碼，不計分。', stageCode: '複製 / 貼上程式碼',
+    stageHint: 'X Y Z B E 代表角度，W100 等待 100 毫秒，R2{…} 重複兩次。展開後最多 500 條指令。載入後不會自動執行。',
+    copy: '複製', paste: '貼上', loadBlocks: '載入積木', replaceBlocks: '取代積木',
     newPlayer: '新玩家 / 唔係你？', appErrorTitle: '發生錯誤', appErrorBody: '返回選單即可恢復。未儲存的操作可能遺失。',
     language: '語言', player: '玩家', tagline: '編程控制機械臂、剪出髮型、挑戰時間。',
     tutorial: '教學', tutorialBody: '學識網格路徑、舵機角度，同埋兩種控制方式點樣配合。', learn: '開始學 →',
@@ -490,6 +504,9 @@ const MESSAGES: Record<AppLocale, Partial<Record<MessageKey, string>>> = {
     keepPractising: '繼續練習', nextChallengeIn: '下一題仲有', practiceSessions: '輪練習',
   },
   ja: {
+    openStage: 'フリーステージ', stageBody: '何もないステージで5軸を操作。ブロックを組むかコードを貼り付けます。採点はありません。', stageCode: 'コードをコピー / 貼り付け',
+    stageHint: 'X Y Z B E は角度、W100 は100ミリ秒待機、R2{…} は2回繰り返し。展開後は最大500命令。読み込みだけでは動きません。',
+    copy: 'コピー', paste: '貼り付け', loadBlocks: 'ブロックを読み込む', replaceBlocks: 'ブロックを置き換える',
     newPlayer: '別のプレイヤー / 自分ではない？', appErrorTitle: 'エラーが発生しました', appErrorBody: 'メニューに戻ると復旧できます。未保存の作業は失われる場合があります。',
     language: '言語', player: 'プレイヤー', tagline: 'アームをプログラムし、髪型を作り、時間に挑戦。',
     tutorial: 'チュートリアル', tutorialBody: 'グリッド経路、サーボ角度、2つの操作方法のつながりを学びます。', learn: '学ぶ →',
@@ -515,6 +532,9 @@ const MESSAGES: Record<AppLocale, Partial<Record<MessageKey, string>>> = {
     keepPractising: '練習を続ける', nextChallengeIn: '次の課題まで', practiceSessions: 'セッション',
   },
   ko: {
+    openStage: '자유 무대', stageBody: '빈 무대에서 블록이나 붙여넣은 코드로 5개 축을 움직여 보세요. 점수는 없습니다.', stageCode: '코드 복사 / 붙여넣기',
+    stageHint: 'X Y Z B E는 각도, W100은 100밀리초 대기, R2{…}는 두 번 반복입니다. 반복 포함 최대 500개 명령. 불러와도 자동 실행되지 않습니다.',
+    copy: '복사', paste: '붙여넣기', loadBlocks: '블록 불러오기', replaceBlocks: '블록 교체',
     newPlayer: '새 플레이어 / 본인이 아닌가요?', appErrorTitle: '오류가 발생했습니다', appErrorBody: '메뉴로 돌아가 복구하세요. 저장하지 않은 작업은 사라질 수 있습니다.',
     language: '언어', player: '플레이어', tagline: '로봇 팔을 프로그래밍하고 머리를 다듬어 기록에 도전하세요.',
     tutorial: '튜토리얼', tutorialBody: '그리드 경로, 서보 각도와 두 제어 방식의 연결을 배웁니다.', learn: '학습 →',
@@ -540,6 +560,9 @@ const MESSAGES: Record<AppLocale, Partial<Record<MessageKey, string>>> = {
     keepPractising: '계속 연습하기', nextChallengeIn: '다음 과제까지', practiceSessions: '세션',
   },
   es: {
+    openStage: 'Escenario libre', stageBody: 'Mueve los cinco ejes en un escenario vacío. Usa bloques o pega código. Sin puntuación.', stageCode: 'Copiar / pegar código',
+    stageHint: 'X Y Z B E: grados. W100: espera 100 ms. R2{…}: repite dos veces. Máximo 500 comandos con repeticiones. Cargar no inicia el movimiento.',
+    copy: 'Copiar', paste: 'Pegar', loadBlocks: 'Cargar bloques', replaceBlocks: 'Reemplazar bloques',
     newPlayer: '¿Otro jugador / no eres tú?', appErrorTitle: 'Se ha producido un error', appErrorBody: 'Vuelve al menú para recuperarte. El trabajo sin guardar puede perderse.',
     language: 'IDIOMA', player: 'JUGADOR', tagline: 'Programa el brazo. Corta el cabello. Supera el reloj.',
     tutorial: 'Tutorial', tutorialBody: 'Aprende rutas de cuadrícula, ángulos de servo y cómo se conectan.', learn: 'Aprender →',
@@ -565,6 +588,9 @@ const MESSAGES: Record<AppLocale, Partial<Record<MessageKey, string>>> = {
     keepPractising: 'Seguir practicando', nextChallengeIn: 'Siguiente reto en', practiceSessions: 'sesiones hasta ahora',
   },
   fr: {
+    openStage: 'Scène libre', stageBody: 'Pilotez les cinq axes sur une scène vide. Assemblez des blocs ou collez du code. Sans score.', stageCode: 'Copier / coller du code',
+    stageHint: 'X Y Z B E : degrés. W100 : attendre 100 ms. R2{…} : répéter deux fois. Maximum 500 commandes, répétitions comprises. Le chargement ne lance pas le bras.',
+    copy: 'Copier', paste: 'Coller', loadBlocks: 'Charger les blocs', replaceBlocks: 'Remplacer les blocs',
     newPlayer: 'Autre joueur / ce n’est pas vous ?', appErrorTitle: 'Une erreur est survenue', appErrorBody: 'Revenez au menu pour reprendre. Le travail non enregistré peut être perdu.',
     language: 'LANGUE', player: 'JOUEUR', tagline: 'Programmez le bras. Taillez les cheveux. Battez le chrono.',
     tutorial: 'Tutoriel', tutorialBody: 'Découvrez les trajectoires, les angles des servos et leur relation.', learn: 'Apprendre →',
@@ -590,6 +616,9 @@ const MESSAGES: Record<AppLocale, Partial<Record<MessageKey, string>>> = {
     keepPractising: 'Continuer à s’entraîner', nextChallengeIn: 'Prochain défi dans', practiceSessions: 'sessions jusqu’ici',
   },
   ru: {
+    openStage: 'Свободная сцена', stageBody: 'Управляйте пятью осями на пустой сцене с помощью блоков или кода. Без оценки.', stageCode: 'Копировать / вставить код',
+    stageHint: 'X Y Z B E — градусы. W100 — пауза 100 мс. R2{…} — повторить дважды. До 500 команд с повторами. Загрузка не запускает движение.',
+    copy: 'Копировать', paste: 'Вставить', loadBlocks: 'Загрузить блоки', replaceBlocks: 'Заменить блоки',
     newPlayer: 'Новый игрок / это не вы?', appErrorTitle: 'Произошла ошибка', appErrorBody: 'Вернитесь в меню для восстановления. Несохранённая работа может быть потеряна.',
     language: 'ЯЗЫК', player: 'ИГРОК', tagline: 'Программируйте манипулятор. Стригите волосы. Побеждайте время.',
     tutorial: 'Обучение', tutorialBody: 'Изучите маршруты сетки, углы сервоприводов и связь двух способов управления.', learn: 'Учиться →',
@@ -615,6 +644,9 @@ const MESSAGES: Record<AppLocale, Partial<Record<MessageKey, string>>> = {
     keepPractising: 'Продолжить практику', nextChallengeIn: 'Следующее задание через', practiceSessions: 'сессий',
   },
   de: {
+    openStage: 'Freie Bühne', stageBody: 'Bewege alle fünf Achsen auf einer leeren Bühne. Nutze Blöcke oder füge Code ein. Ohne Wertung.', stageCode: 'Code kopieren / einfügen',
+    stageHint: 'X Y Z B E: Grad. W100: 100 ms warten. R2{…}: zweimal wiederholen. Höchstens 500 Befehle mit Wiederholungen. Laden startet keine Bewegung.',
+    copy: 'Kopieren', paste: 'Einfügen', loadBlocks: 'Blöcke laden', replaceBlocks: 'Blöcke ersetzen',
     newPlayer: 'Neuer Spieler / nicht du?', appErrorTitle: 'Ein Fehler ist aufgetreten', appErrorBody: 'Kehre zur Wiederherstellung ins Menü zurück. Ungespeicherte Arbeit kann verloren gehen.',
     language: 'SPRACHE', player: 'SPIELER', tagline: 'Programmiere den Roboterarm. Schneide die Frisur. Schlage die Zeit.',
     tutorial: 'Tutorial', tutorialBody: 'Lerne Rasterpfade, Servowinkel und das Zusammenspiel beider Steuerungsarten kennen.', learn: 'Lernen →',

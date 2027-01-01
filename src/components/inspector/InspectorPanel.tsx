@@ -22,8 +22,10 @@ import { DEFAULT_CHALLENGE_ID } from '../../data/challenges/defaultChallenge';
 import { LESSONS } from '../../data/challenges/lessons';
 import { localizeServoLesson } from '../../features/tutorial/servoLessonLocalization';
 import { hcrBlockCopy } from '../../features/blockly/blocklyLocalization';
+import { SIMULATION_PLAYBACK_RATE } from '../../features/simulation/frameTiming';
 
 interface InspectorPanelProps {
+  openStage: boolean;
   challenge: Challenge;
   snapshot: SimulationSnapshot;
   showTarget: boolean;
@@ -48,6 +50,7 @@ const SERVO_AXIS_KEYS = {
 } as const;
 
 export function InspectorPanel({
+  openStage,
   challenge,
   snapshot,
   showTarget,
@@ -82,7 +85,7 @@ export function InspectorPanel({
     <div className="inspector">
       <section className="inspector-section challenge-card">
         <div className="section-heading">
-          <span>{t('challenge')} 01</span>
+          <span>{openStage ? t('simulationOnly') : `${t('challenge')} 01`}</span>
           <span
             className={`status-pill status-pill--${snapshot.status}`}
             data-testid="simulation-status"
@@ -90,9 +93,9 @@ export function InspectorPanel({
             {t(STATUS_KEYS[snapshot.status])}
           </span>
         </div>
-        <h2>{challengeName}</h2>
-        <p>{challengeDescription}</p>
-        <button
+        <h2>{openStage ? t('openStage') : challengeName}</h2>
+        <p>{openStage ? t('stageBody') : challengeDescription}</p>
+        {!openStage && <button
           type="button"
           className={`target-toggle ${showTarget ? 'is-active' : ''}`}
           onClick={onToggleTarget}
@@ -101,7 +104,7 @@ export function InspectorPanel({
           {showTarget ? <Eye size={15} /> : <EyeOff size={15} />}
           {t('targetPreview')}
           <span>{showTarget ? t('on') : t('off')}</span>
-        </button>
+        </button>}
       </section>
 
       {cutterGrid ? (
@@ -264,12 +267,14 @@ export function InspectorPanel({
           <span>{t('live')}</span>
         </div>
         <div className="metric-grid">
-          <Metric
-            label={t('currentVoxels')}
-            value={snapshot.hairVoxels.size}
-            testId="current-voxel-count"
-          />
-          <Metric label={t('targetVoxels')} value={snapshot.targetVoxelCount} />
+          {!openStage && <>
+            <Metric
+              label={t('currentVoxels')}
+              value={snapshot.hairVoxels.size}
+              testId="current-voxel-count"
+            />
+            <Metric label={t('targetVoxels')} value={snapshot.targetVoxelCount} />
+          </>}
           <Metric
             label={t('sourceBlocks')}
             value={snapshot.metrics.sourceBlockCount}
@@ -284,12 +289,12 @@ export function InspectorPanel({
         <div className="duration-row">
           <span>{t('estimatedDuration')}</span>
           <strong>
-            {(snapshot.metrics.estimatedDurationMs / 1_000).toFixed(2)}s
+            {(snapshot.metrics.estimatedDurationMs / 1_000 / (openStage ? SIMULATION_PLAYBACK_RATE : 1)).toFixed(2)}s
           </strong>
         </div>
       </section>
 
-      <section className="inspector-section result-section">
+      {!openStage && <section className="inspector-section result-section">
         <div className="section-heading">
           <span>{t('scoreBreakdown')}</span>
           <Target size={14} />
@@ -323,7 +328,7 @@ export function InspectorPanel({
               : t('scorePending')}
           </div>
         )}
-      </section>
+      </section>}
     </div>
   );
 }

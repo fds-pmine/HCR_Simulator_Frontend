@@ -539,6 +539,25 @@ POST /api/simulations
 
 ## 12. Workbench and interaction
 
+### Open Stage (0.5.0)
+
+The fifth menu entry opens an empty, simulation-only Servo Angles workspace. Only this
+explicit engine mode omits the head, hair, contact sphere and head constraint. A challenge
+ID cannot disable collision detection. Run, Test, Step and Reset work locally without a
+score, session, match, research submission or physical ARM dock.
+
+`GET /api/v1/open-stage` returns `{ version: 1, robotConfig }` outside the challenge
+catalog. Use the bundled profile offline, on 404 or on a retryable request failure.
+Reject invalid profiles. X/Y/Z/B/E start at 90/90/90/90/50°, with preview speeds of
+120/90/120/150/95° per second before the usual playback multiplier.
+
+Copy exports the executable program as plain text. Inputs accept adjacent or whitespace-
+separated commands, e.g. `X120.5Y80 Z90 B95 R2{E85 W200 E50}`. Angles use the profile's
+limits and at most one decimal place. Waits are 0–5000 ms in 100 ms steps. Repeat accepts
+1–20 iterations and up to 32 nested levels. Limit input to 32,768 characters and 500
+expanded commands. Only explicit Load/Replace converts text to known blocks and compiles
+them; errors preserve the workspace. Loading never starts execution.
+
 ### 12.1 Layout
 
 - A single-page, full-viewport, dark technical workbench.
@@ -557,6 +576,7 @@ At 1280×720, panels may overlay Canvas edges but must not obscure the core exec
 - The procedural robot arm uses industrial gray/blue; active joints use an accent color.
 - Current Hair uses warm-colored opaque cubes; Target Ghost uses cool-colored translucent cubes.
 - Show the two-finger gripper opening and closing with E, distinguishable from the spherical contact volume.
+- In haircut modes, show the contact radius with a 7% opaque fill and a camera-facing 72% opaque outline. Neither writes depth or changes collision geometry.
 - Provide ambient light, directional light, a ground grid, and soft shadows.
 - OrbitControls supports rotation, zoom, and pan, with reasonable distance and polar-angle limits.
 

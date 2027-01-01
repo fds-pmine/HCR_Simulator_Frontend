@@ -52,6 +52,7 @@ import { useSimulationSnapshot } from '../../features/simulation/useSimulationSn
 import { useWorkbenchStore } from '../../features/simulation/simulationStore';
 import { SimulationControls } from '../controls/SimulationControls';
 import { ArmDock } from '../controls/ArmDock';
+import { StageCodeDialog } from '../../features/blockly/StageCodeDialog';
 import { InspectorPanel } from '../inspector/InspectorPanel';
 import { LogDrawer } from './LogDrawer';
 import { useLocalization } from '../../features/preferences/localization';
@@ -580,9 +581,9 @@ export function SimulationWorkbench({
         </div>
 
         <div className="challenge-crumb">
-          <span>{t('challenge')}</span>
+          <span>{t(engine.isOpenStage ? 'simulationOnly' : 'challenge')}</span>
           <ChevronRight size={14} />
-          <strong>{challengeName}</strong>
+          <strong>{engine.isOpenStage ? t('openStage') : challengeName}</strong>
         </div>
 
         <div className="topbar-actions">
@@ -685,6 +686,9 @@ export function SimulationWorkbench({
               ))}
             </div>
           ) : null}
+          {engine.isOpenStage && (
+            <StageCodeDialog editor={editorRef} stage={challenge} locked={editorLocked} onLoad={handleReset} />
+          )}
           <BlocklyEditor
             ref={editorRef}
             challenge={challenge}
@@ -721,6 +725,7 @@ export function SimulationWorkbench({
             </button>
           </div>
           <InspectorPanel
+            openStage={engine.isOpenStage}
             challenge={challenge}
             snapshot={snapshot}
             showTarget={showTarget}
@@ -802,6 +807,7 @@ export function SimulationWorkbench({
         </div>
 
         <SimulationControls
+          openStage={engine.isOpenStage}
           status={snapshot.status}
           onRun={() => void handleRun()}
           onPause={() => engine.pause()}
@@ -840,12 +846,14 @@ export function SimulationWorkbench({
           servo this arm does not have, and the dock says so with the measured
           error rather than hiding.
         */}
-        <ArmDock
-          challenge={challenge}
-          mode={programmingMode}
-          compile={compile}
-          cutterPlan={async () => (await frozenCutterPlan())?.plan}
-        />
+        {!engine.isOpenStage && (
+          <ArmDock
+            challenge={challenge}
+            mode={programmingMode}
+            compile={compile}
+            cutterPlan={async () => (await frozenCutterPlan())?.plan}
+          />
+        )}
 
         {programmingMode === 'cutter-grid' && match ? (
           <>

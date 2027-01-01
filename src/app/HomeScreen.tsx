@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Braces, GraduationCap, ListChecks, Scissors, Swords, Wifi, WifiOff } from 'lucide-react';
+import { Braces, Box, GraduationCap, ListChecks, Scissors, Swords, Wifi, WifiOff } from 'lucide-react';
 import {
   MAX_NAME_LENGTH,
   normalizeDisplayName,
@@ -26,6 +26,7 @@ interface HomeScreenProps {
   onTutorial: () => void;
   onLessons: () => void;
   onSolo: () => void;
+  onOpenStage: () => void;
   onVersus: () => void;
 }
 
@@ -36,6 +37,7 @@ export function HomeScreen({
   onTutorial,
   onLessons,
   onSolo,
+  onOpenStage,
   onVersus,
 }: HomeScreenProps) {
   const [draft, setDraft] = useState(identity.displayName);
@@ -113,6 +115,13 @@ export function HomeScreen({
             {t('versusBody')}
           </span>
           <span className="mode-card__go">{t('play')}</span>
+        </button>
+
+        <button className="mode-card mode-card--stage" type="button" onClick={onOpenStage}>
+          <span className="mode-card__icon"><Box size={22} /></span>
+          <strong>{t('openStage')}</strong>
+          <span className="mode-card__body">{t('stageBody')}</span>
+          <span className="mode-card__go">{t('start')}</span>
         </button>
       </div>
 

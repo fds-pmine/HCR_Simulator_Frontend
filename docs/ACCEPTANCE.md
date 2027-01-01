@@ -12,6 +12,14 @@
 - [x] This checklist distinguishes automated, functional, error, and manual visual acceptance.
 - [x] v0.3 independently defines Cutter Grid mode boundaries, IR/Profile/trajectory contracts, planning parameters, and fail-closed semantics.
 
+## Open Stage (0.5.0)
+
+- [x] Open an empty five-axis scene without a head, hair, score, submission controls or ARM dock.
+- [x] Copy and load a program in Chromium and paste with Ctrl+V in Electron. Loading stays idle; invalid code preserves blocks.
+- [x] Round-trip fractional angles, waits and nested repeats. Reject out-of-range commands and expansions above 500.
+- [x] Verify the live and bundled profiles agree, and stage playback sends no program or score.
+- [x] Verify the same motion stops on head contact in a scored engine. Check that the haircut contact outline leaves the jaws visible.
+
 ## Cutter Grid Phase 0 gates
 
 - [x] The feature branch was created from freshly fetched latest `origin/main`; no code was added directly to `main`.

@@ -98,6 +98,16 @@ const PARTIAL_SWEEP_PROGRAM = {
 describe('live backend', () => {
   const client = () => new ApiClient({ baseUrl: BASE_URL });
 
+  it('keeps the Open Stage profile in sync without listing a scored challenge', async ({ skip }) => {
+    if (!reachable) skip();
+    const remote = new HttpChallengeProvider(client());
+    const local = await new LocalChallengeProvider().getOpenStage();
+    // Check the wire response too: the provider can fall back to the bundled arm.
+    expect(await client().get('/api/v1/open-stage')).toEqual({ version: 1, robotConfig: local.robotConfig });
+    expect(await remote.getOpenStage()).toEqual(local);
+    expect((await remote.listChallenges()).map(item => item.id)).not.toContain(local.id);
+  });
+
   it('serves a challenge the frontend normalizes identically to the local one', async ({
     skip,
   }) => {
