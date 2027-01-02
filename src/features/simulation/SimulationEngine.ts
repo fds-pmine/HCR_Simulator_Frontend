@@ -153,22 +153,13 @@ export class SimulationEngine {
 
   constructor(
     private readonly challenge: Challenge,
-    private readonly scoreProvider: ScoreProvider,
+    private readonly scoreProvider: ScoreProvider | 'open-stage',
   ) {
-    this.robotController = new RobotController(
-      challenge.robotConfig,
-      (pose) =>
-        findRobotHeadCollision(
-          pose,
-          challenge.voxelConfig,
-          challenge.robotConfig.geometry,
-        ),
-    );
-    const initialCollision = findRobotHeadCollision(
-      this.robotController.getPose(),
-      challenge.voxelConfig,
-      challenge.robotConfig.geometry,
-    );
+    // Only the local entry point selects a stage. A challenge DTO cannot opt out of collisions.
+    const head = this.isOpenStage ? undefined : (pose: RobotPose) =>
+      findRobotHeadCollision(pose, challenge.voxelConfig, challenge.robotConfig.geometry);
+    this.robotController = new RobotController(challenge.robotConfig, head);
+    const initialCollision = head?.(this.robotController.getPose());
     if (initialCollision) {
       throw new Error(
         `The challenge's initial pose collides with the head: ${initialCollision.partLabel}.`,
@@ -178,8 +169,12 @@ export class SimulationEngine {
     this.cutterExecutor = new CutterTrajectoryExecutor(this.robotController, challenge);
     this.cutterCompactExecutor = new CutterCompactPtpExecutor(challenge);
     this.hairVoxels = new Set(challenge.initialHair.voxels);
-    this.addLog('system', `Challenge "${challenge.name}" loaded.`);
+    this.addLog('system', this.isOpenStage ? 'Open Stage ready.' : `Challenge "${challenge.name}" loaded.`);
     this.snapshot = this.createSnapshot();
+  }
+
+  get isOpenStage(): boolean {
+    return this.scoreProvider === 'open-stage';
   }
 
   run(compiled: CompiledProgram): void {
@@ -361,7 +356,7 @@ export class SimulationEngine {
       return;
     }
     this.resetState();
-    this.addLog('system', "Simulation reset to the challenge's initial state.");
+    this.addLog('system', this.isOpenStage ? 'Arm returned to Home.' : "Simulation reset to the challenge's initial state.");
     this.publish();
   }
 
@@ -589,6 +584,7 @@ export class SimulationEngine {
   }
 
   private handleMovement(start: Vec3Tuple, end: Vec3Tuple): void {
+    if (this.isOpenStage) return;
     const hits = findSweptVoxelHits(
       start,
       end,
@@ -1019,6 +1015,11 @@ export class SimulationEngine {
   private completeProgram(): void {
     this.status = 'completed';
     this.stepTargetCommandCount = undefined;
+    if (this.scoreProvider === 'open-stage') {
+      this.addLog('system', 'Program completed.');
+      this.publish();
+      return;
+    }
     this.addLog('system', 'Program completed; calculating score.');
     this.publish();
 

@@ -28,6 +28,7 @@ export interface SubmitAction {
 }
 
 interface SimulationControlsProps {
+  openStage?: boolean;
   status: SimulationStatus;
   onRun: () => void;
   onPause: () => void;
@@ -41,6 +42,7 @@ interface SimulationControlsProps {
 }
 
 export function SimulationControls({
+  openStage,
   status,
   onRun,
   onPause,
@@ -76,7 +78,7 @@ export function SimulationControls({
         onClick={onTest}
         disabled={!canTest || testing}
         data-testid="test-button"
-        title={`${t('evaluateInstantly')} — ${t('runVsTest')}`}
+        title={openStage ? t('evaluateInstantly') : `${t('evaluateInstantly')} — ${t('runVsTest')}`}
       >
         {testing ? <LoaderCircle className="spin" size={16} /> : <Zap size={16} />}
         {t('test')}
@@ -87,7 +89,7 @@ export function SimulationControls({
         onClick={onRun}
         disabled={!canRun}
         data-testid="run-button"
-        title={t('runVsTest')}
+        title={t(openStage ? 'run' : 'runVsTest')}
       >
         <Play size={16} fill="currentColor" />
         {t('run')}

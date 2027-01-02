@@ -22,6 +22,8 @@ import type {
 } from '../types/session';
 
 export interface ChallengeProvider {
+  /** Simulation only. Never advertised by listChallenges or resolved by id. */
+  getOpenStage(): Promise<Challenge>;
   listChallenges(): Promise<ChallengeSummary[]>;
   getChallenge(id: string, version?: number): Promise<Challenge>;
 }

@@ -4,7 +4,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Canvas, useThree } from '@react-three/fiber';
+import { applyProps, Canvas, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { AlertTriangle, LoaderCircle, RotateCcw } from 'lucide-react';
 import type { WebGLRenderer } from 'three';
@@ -109,7 +109,7 @@ export function SimulatorCanvas({
         shadows="basic"
         dpr={[1, 1.25]}
         camera={{
-          position: [3.8, 3.1, 4.8],
+          position: engine.isOpenStage ? [0.5, 3.1, 5.6] : [3.8, 3.1, 4.8],
           fov: 42,
           near: 0.1,
           far: 50,
@@ -166,6 +166,13 @@ function SimulatorScene({
   const challenge = engine.getChallenge();
   const tokens = useSceneTokens();
   const gl = useThree((state) => state.gl);
+  const camera = useThree((state) => state.camera);
+  const size = useThree((state) => state.size);
+  useEffect(() => {
+    if (!engine.isOpenStage) return;
+    applyProps(camera, { zoom: Math.min(1, 1.1 * size.width / size.height) });
+    camera.updateProjectionMatrix();
+  }, [camera, engine, size.width, size.height]);
 
   // The clear colour is set once when the canvas is created, so a theme change
   // after that has to reach the renderer directly. Nothing here remounts the
@@ -199,21 +206,19 @@ function SimulatorScene({
         engine={engine}
         activeJointId={snapshot.activeJointId}
       />
-      <Head
-        center={challenge.voxelConfig.headCenter}
-        scale={challenge.voxelConfig.headScale}
-      />
-      <VoxelHair
-        voxels={snapshot.hairVoxels}
-        voxelConfig={challenge.voxelConfig}
-      />
-      {showTarget ? (
-        <VoxelHair
-          voxels={challenge.targetHair.voxels}
-          voxelConfig={challenge.voxelConfig}
-          variant="target"
-        />
-      ) : null}
+      {!engine.isOpenStage && (
+        <>
+          <Head center={challenge.voxelConfig.headCenter} scale={challenge.voxelConfig.headScale} />
+          <VoxelHair voxels={snapshot.hairVoxels} voxelConfig={challenge.voxelConfig} />
+          {showTarget && (
+            <VoxelHair
+              voxels={challenge.targetHair.voxels}
+              voxelConfig={challenge.voxelConfig}
+              variant="target"
+            />
+          )}
+        </>
+      )}
       {cutterGrid?.visible ? (
         <CutterGridOverlay
           profile={cutterGrid.profile}
@@ -249,7 +254,7 @@ function SimulatorScene({
       </mesh>
       <OrbitControls
         makeDefault
-        target={[1.15, 1.25, 0]}
+        target={engine.isOpenStage ? [0.5, 1.3, 0.1] : [1.15, 1.25, 0]}
         minDistance={2.4}
         maxDistance={8}
         minPolarAngle={0.25}

@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { Billboard } from '@react-three/drei';
 import { useSceneTokens } from '../../theme/useSceneTokens';
 import type { Group } from 'three';
 import { MathUtils } from 'three';
@@ -134,6 +135,7 @@ export function RobotModel({
                   scale={0.13}
                 />
                 <Tool
+                  showContact={!engine.isOpenStage}
                   leftJaw={leftJaw}
                   rightJaw={rightJaw}
                   active={activeJointId === gripper?.id && !!gripper}
@@ -201,7 +203,8 @@ function Joint({
   );
 }
 
-function Tool({ length, radius, leftJaw, rightJaw, active }: {
+function Tool({ length, radius, leftJaw, rightJaw, active, showContact }: {
+  showContact: boolean;
   length: number;
   radius: number;
   leftJaw: React.RefObject<Group | null>;
@@ -248,19 +251,25 @@ function Tool({ length, radius, leftJaw, rightJaw, active }: {
           </mesh>
         </group>
       ))}
-      <mesh
-        position={[length, 0, 0]}
-        rotation={[0, 0, Math.PI / 2]}
-      >
-        <sphereGeometry args={[radius, 24, 18]} />
-        <meshStandardMaterial
-          color={COLORS.tool}
-          emissive={COLORS.tool}
-          emissiveIntensity={COLORS.toolEmissive}
-          transparent
-          opacity={0.16}
-        />
-      </mesh>
+      {showContact && (
+        <Billboard position={[length, 0, 0]}>
+          <mesh>
+            <sphereGeometry args={[radius, 24, 18]} />
+            <meshStandardMaterial
+              color={COLORS.tool}
+              emissive={COLORS.tool}
+              emissiveIntensity={COLORS.toolEmissive}
+              transparent
+              depthWrite={false}
+              opacity={0.07}
+            />
+          </mesh>
+          <mesh>
+            <ringGeometry args={[radius * 0.94, radius, 48]} />
+            <meshBasicMaterial color={COLORS.tool} transparent opacity={0.72} depthWrite={false} />
+          </mesh>
+        </Billboard>
+      )}
     </group>
   );
 }

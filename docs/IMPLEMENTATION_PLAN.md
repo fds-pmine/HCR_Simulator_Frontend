@@ -65,6 +65,13 @@ Directories may be adjusted slightly without breaking module boundaries; do not 
 
 ## 3. Phased Tasks
 
+### Open Stage — 0.5.0
+
+- [x] Serve the five-axis preview profile through the challenge provider with a bundled fallback.
+- [x] Open an empty Servo Angles workspace in an explicit unscored engine mode, without the ARM dock.
+- [x] Round-trip compact text through Blockly, validating the expanded program before execution.
+- [x] Lighten the haircut contact sphere and outline its radius independently of collision checks.
+
 ### Phase 0 — Documentation Baseline
 
 - [x] Preserve the historical v0.2 specification.

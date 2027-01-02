@@ -63,7 +63,16 @@ Score Breakdown / Result
 
 ## Game modes
 
-The opening menu leads to Tutorial, Lessons, Solo Practice, and Versus.
+The opening menu leads to Tutorial, Lessons, Solo Practice, Versus, and Open Stage.
+
+**Open Stage** starts with an empty workspace and a five-axis arm. Build with Servo Angles
+blocks or open **Copy / paste code** and try `X120 Y80 Z90 B95 R2{E85 W200 E50}`.
+Choose **Load blocks**, then **Run**. `W200` waits 200 ms; `R2{…}` repeats twice.
+Open the dialog again to edit or copy the program before leaving. If clipboard access is
+unavailable, use Ctrl/⌘+C or Ctrl/⌘+V in the text box.
+
+The stage runs locally without a head, haircut scores, submissions, research events or
+physical arm controls. Online builds request only the arm profile from `GET /api/v1/open-stage`.
 
 **Solo Practice** is an untimed workbench. It asks which editor before it starts, because a session
 measures one of them and cannot change halfway; finish one and you can start another in the other editor.

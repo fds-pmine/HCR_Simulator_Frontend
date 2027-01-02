@@ -7,6 +7,7 @@ import { useServices } from './servicesContext';
 import { useLocalization } from '../features/preferences/localization';
 
 interface WorkbenchBootstrapProps {
+  openStage?: boolean;
   /** Which challenge to open. Falls back to the head of the listing. */
   challengeId?: string;
   /** Return to the menu. Absent when the workbench is the whole app. */
@@ -14,6 +15,7 @@ interface WorkbenchBootstrapProps {
 }
 
 export function WorkbenchBootstrap({
+  openStage = false,
   challengeId,
   onExit,
 }: WorkbenchBootstrapProps = {}) {
@@ -26,7 +28,7 @@ export function WorkbenchBootstrap({
   useEffect(() => {
     let active = true;
 
-    void challengeProvider
+    const load = openStage ? challengeProvider.getOpenStage() : challengeProvider
       .listChallenges()
       .then((summaries) => {
         // A caller that named one wins. Otherwise fall back to the head of the
@@ -37,7 +39,8 @@ export function WorkbenchBootstrap({
           throw new Error('The challenge list is empty.');
         }
         return challengeProvider.getChallenge(chosen);
-      })
+      });
+    void load
       .then((loadedChallenge) => {
         if (active) {
           setChallenge(loadedChallenge);
@@ -56,14 +59,14 @@ export function WorkbenchBootstrap({
     return () => {
       active = false;
     };
-  }, [challengeProvider, challengeId, retryToken]);
+  }, [challengeProvider, challengeId, openStage, retryToken]);
 
   const engine = useMemo(
     () =>
       challenge
-        ? new SimulationEngine(challenge, scoreProvider)
+        ? new SimulationEngine(challenge, openStage ? 'open-stage' : scoreProvider)
         : undefined,
-    [challenge, scoreProvider],
+    [challenge, openStage, scoreProvider],
   );
 
   if (error) {
@@ -103,7 +106,7 @@ export function WorkbenchBootstrap({
     <SimulationWorkbench
       challenge={challenge}
       engine={engine}
-      modeLabel="SOLO"
+      modeLabel={openStage ? t('local') : 'SOLO'}
       {...(onExit ? { onExit } : {})}
     />
   );

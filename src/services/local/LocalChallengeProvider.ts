@@ -7,6 +7,7 @@ import type {
 } from '../../types/domain';
 import type { ChallengeProvider } from '../contracts';
 import { normalizeChallenge } from '../normalizeChallenge';
+import { openStage } from '../openStage';
 import { validateChallengeDefinition } from '../validation';
 import { buildLessonChallenge, findLesson } from './lessonChallenges';
 
@@ -39,6 +40,10 @@ export class LocalChallengeProvider implements ChallengeProvider {
       })),
       ...LESSONS.map(({ id, name, description }) => ({ id, name, description })),
     ];
+  }
+
+  async getOpenStage(): Promise<Challenge> {
+    return openStage();
   }
 
   async getChallenge(id: string): Promise<Challenge> {

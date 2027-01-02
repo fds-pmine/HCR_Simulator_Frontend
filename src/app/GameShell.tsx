@@ -20,6 +20,7 @@ import {
   saveCompletedLesson,
 } from '../features/tutorial/lessonProgress';
 import { HomeScreen } from './HomeScreen';
+import { WorkbenchBootstrap } from './WorkbenchBootstrap';
 import { useServices } from './servicesContext';
 
 type Screen =
@@ -30,12 +31,13 @@ type Screen =
   | 'tutorial-bridge'
   | 'lessons'
   | 'solo'
+  | 'open-stage'
   | 'versus';
 
 /**
  * Top-level screen router.
  *
- * Deliberately not a routing library: there are four screens and no URLs to
+ * Deliberately not a routing library: there are no URLs to
  * preserve, so a single piece of state is the whole requirement.
  */
 export function GameShell() {
@@ -124,6 +126,10 @@ export function GameShell() {
     );
   }
 
+  if (screen === 'open-stage') {
+    return <WorkbenchBootstrap openStage onExit={goHome} />;
+  }
+
   if (screen === 'solo') {
     // A session, not a menu: finishing one challenge produces the next, chosen
     // by the CAT engine from how the learner is doing.
@@ -142,6 +148,7 @@ export function GameShell() {
       onTutorial={() => setScreen('tutorials')}
       onLessons={() => setScreen('lessons')}
       onSolo={() => setScreen('solo')}
+      onOpenStage={() => setScreen('open-stage')}
       onVersus={() => setScreen('versus')}
     />
   );

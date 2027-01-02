@@ -101,6 +101,7 @@ describe('App', () => {
   it('shows an actionable Provider error state', async () => {
     const services: AppServices = {
       challengeProvider: {
+        getOpenStage: async () => { throw new Error('Provider offline'); },
         listChallenges: async () => {
           throw new Error('Provider offline');
         },

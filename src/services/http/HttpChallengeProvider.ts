@@ -1,6 +1,7 @@
 import type { Challenge, ChallengeSummary } from '../../types/domain';
 import type { ChallengeProvider } from '../contracts';
-import type { ApiClient } from './apiClient';
+import { type ApiClient, HcrApiError } from './apiClient';
+import { openStage } from '../openStage';
 import { challengeFromDto, type ChallengeDefinitionDto } from './challengeDto';
 
 /**
@@ -12,6 +13,17 @@ import { challengeFromDto, type ChallengeDefinitionDto } from './challengeDto';
  */
 export class HttpChallengeProvider implements ChallengeProvider {
   constructor(private readonly client: ApiClient) {}
+
+  async getOpenStage(): Promise<Challenge> {
+    try {
+      return openStage(await this.client.get('/api/v1/open-stage'));
+    } catch (error) {
+      if (error instanceof HcrApiError && (error.options.status === 404 || error.retryable)) {
+        return openStage();
+      }
+      throw error;
+    }
+  }
 
   async listChallenges(): Promise<ChallengeSummary[]> {
     return this.client.get<ChallengeSummary[]>('/api/v1/challenges');

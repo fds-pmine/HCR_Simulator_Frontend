@@ -14,6 +14,7 @@ import type { ChallengeSummary } from '../../src/types/domain';
 function servicesWith(summaries: ChallengeSummary[]): AppServices {
   const local = new LocalChallengeProvider();
   const challengeProvider = {
+    getOpenStage: () => local.getOpenStage(),
     listChallenges: async () => summaries,
     getChallenge: (id: string) => local.getChallenge(id),
   };
