@@ -158,6 +158,12 @@ describe('buildArmPlan', () => {
     expect(plan.collision).toMatchObject({ jointId: 'baseYaw' });
   });
 
+  it('still rejects unsupported axes and invalid angles with an empty workspace', () => {
+    expect(buildArmPlan(challenge, [move('baseYaw', 100), move('shoulderRoll', 10)], 'empty-stage').steps).toEqual([]);
+    expect(() => buildArmPlan(challenge, [move('gripper', 101)], 'empty-stage')).toThrow(/range/);
+    expect(() => buildArmPlan(challenge, [move('wrist', NaN)], 'empty-stage')).toThrow(/angle/i);
+  });
+
   it('checks and emits the exact tenth-degree values the firmware receives', () => {
     const plan = buildArmPlan(challenge, [move('baseYaw', 100.04), move('gripper', 82.55)]);
     expect(plan.steps[1]).toMatchObject({ type: 'move', value: 100 });

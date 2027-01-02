@@ -168,8 +168,9 @@ const START_POSE_SETTLE_MS = 1500;
  * is commanded open at 50°. Challenge and Reset use the same pose.
  */
 export function buildArmPlan(
-  challenge: Challenge,
+  challenge: Pick<Challenge, 'robotConfig' | 'voxelConfig'>,
   commands: readonly RobotCommand[],
+  fixture: 'head' | 'empty-stage' = 'head',
 ): ArmPlan {
   const joints = new Map(
     servoJoints(challenge.robotConfig).map((joint) => [joint.id, joint]),
@@ -222,10 +223,10 @@ export function buildArmPlan(
     return { steps: [], unsupported: [...unsupported.values()] };
   }
 
-  const constrain = (pose: ReturnType<typeof computeRobotPose>) =>
+  const constrain = fixture === 'empty-stage' ? undefined : (pose: ReturnType<typeof computeRobotPose>) =>
     findRobotHeadCollision(pose, challenge.voxelConfig, challenge.robotConfig.geometry);
   const controller = new RobotController(challenge.robotConfig, constrain);
-  const initialCollision = constrain(controller.getPose());
+  const initialCollision = constrain?.(controller.getPose());
   if (initialCollision) {
     throw new ArmError(`Home collides with the simulated head: ${initialCollision.partLabel}. Nothing was sent.`);
   }

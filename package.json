@@ -1,7 +1,7 @@
 {
   "name": "hcr-simulator",
   "private": true,
-  "version": "0.5.0",
+  "version": "0.5.1",
   "type": "module",
   "description": "HCR Simulator — a Blockly and Web 3D robotic haircut simulation",
   "homepage": "https://web.hcr.rs",
@@ -82,6 +82,7 @@
       ],
       "category": "public.app-category.education",
       "type": "distribution",
+      "identity": "-",
       "hardenedRuntime": true,
       "sign": "./tools/sign-macos-adhoc.cjs",
       "notarize": false,
@@ -95,7 +96,6 @@
           "target": "nsis",
           "arch": [
             "x64",
-            "ia32",
             "arm64"
           ]
         }

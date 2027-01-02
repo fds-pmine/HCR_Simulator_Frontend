@@ -68,7 +68,10 @@ Directories may be adjusted slightly without breaking module boundaries; do not 
 ### Open Stage — 0.5.0
 
 - [x] Serve the five-axis preview profile through the challenge provider with a bundled fallback.
-- [x] Open an empty Servo Angles workspace in an explicit unscored engine mode, without the ARM dock.
+- [x] Use the bundled profile directly on desktop and in offline tabs so startup never waits for the API there.
+- [x] Open an empty Servo Angles workspace in an explicit unscored engine mode.
+- [x] Use the Electron ARM dock for explicit hardware control with standard Servo preflight and timing.
+- [x] Model an empty physical workspace only when selected in the connected Open Stage dock; reset the fixture on reconnect.
 - [x] Round-trip compact text through Blockly, validating the expanded program before execution.
 - [x] Lighten the haircut contact sphere and outline its radius independently of collision checks.
 
@@ -565,12 +568,13 @@ the rest, and is not done here.
 
 ### macOS Free Ad-Hoc Signing CI, 2026-10-07
 
+- [x] For Electron 44.7.0, target only x64 and arm64 on Windows and select the ad-hoc macOS identity explicitly for electron-builder 26.15.3.
 - [x] Switch macOS tag and manual builds to free ad-hoc signing, removing Apple credential requirements and paid notarization.
 - [x] Add a custom signing hook for electron-builder 25.1.8, retaining Electron entitlements and Hardened Runtime; provide a command for local user re-signing.
 - [x] Check complete signatures, ad-hoc type, and application identity for x64 and arm64 before upload.
 - [x] Add a local-network usage description and document first launch, Local Network permission, and ad-hoc permission-identity limitations.
 - [x] Validate the configuration schema, workflow YAML/Bash, signing script, and entitlements plist locally; successfully package the arm64 application with local Electron 33.4.11 and pass checks for complete signing, usage description, Electron executable startup in Node mode, and the same checks after local re-signing.
-- [ ] Run the free-signing manual build on GitHub and verify the new installers for both architectures. Current work changes repository configuration only, with no deployment or release.
+- [x] Verify both application signatures and installer builds in GitHub Actions run 53226580335.
 
 ### Audit security remediation and code quality plan (2026-10-13)
 

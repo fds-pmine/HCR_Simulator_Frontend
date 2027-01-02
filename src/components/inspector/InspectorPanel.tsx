@@ -85,7 +85,7 @@ export function InspectorPanel({
     <div className="inspector">
       <section className="inspector-section challenge-card">
         <div className="section-heading">
-          <span>{openStage ? t('simulationOnly') : `${t('challenge')} 01`}</span>
+          <span>{openStage ? t('servoAnglesMode') : `${t('challenge')} 01`}</span>
           <span
             className={`status-pill status-pill--${snapshot.status}`}
             data-testid="simulation-status"

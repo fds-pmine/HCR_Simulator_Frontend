@@ -581,7 +581,7 @@ export function SimulationWorkbench({
         </div>
 
         <div className="challenge-crumb">
-          <span>{t(engine.isOpenStage ? 'simulationOnly' : 'challenge')}</span>
+          <span>{t(engine.isOpenStage ? 'servoAnglesMode' : 'challenge')}</span>
           <ChevronRight size={14} />
           <strong>{engine.isOpenStage ? t('openStage') : challengeName}</strong>
         </div>
@@ -834,26 +834,13 @@ export function SimulationWorkbench({
               }
             : {})}
         />
-        {/*
-          Absent in the web build — `ArmDock` returns null when no Electron
-          preload has exposed the bridge, which is every browser tab.
-        */}
-        {/*
-          Shown in both modes. It used to be servo-only, which meant the dock
-          silently vanished when you switched to Cutter Grid — the arm looked
-          unsupported rather than unable, and there was nowhere to say which.
-          It now explains itself: a Cutter Grid trajectory needs a shoulder-roll
-          servo this arm does not have, and the dock says so with the measured
-          error rather than hiding.
-        */}
-        {!engine.isOpenStage && (
-          <ArmDock
-            challenge={challenge}
-            mode={programmingMode}
-            compile={compile}
-            cutterPlan={async () => (await frozenCutterPlan())?.plan}
-          />
-        )}
+        <ArmDock
+          openStage={engine.isOpenStage}
+          challenge={challenge}
+          mode={programmingMode}
+          compile={compile}
+          cutterPlan={async () => (await frozenCutterPlan())?.plan}
+        />
 
         {programmingMode === 'cutter-grid' && match ? (
           <>

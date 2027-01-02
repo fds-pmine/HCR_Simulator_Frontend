@@ -29,21 +29,13 @@ compiling anything.
 
 | Platform | Formats | Architectures |
 |---|---|---|
-| Windows | NSIS installer (`.exe`) | x64, **x86 (ia32)**, arm64 |
+| Windows | NSIS installer (`.exe`) | x64, arm64 |
 | macOS | `.dmg`, `.zip` | x64, arm64 |
 | Linux | AppImage, `.deb`, `.rpm` | x64, arm64 |
 
-### Why there is no 32-bit build except on Windows
-
-Windows is the only platform where 32-bit is still a target anyone can use.
-
-* **macOS** has refused to run 32-bit binaries since Catalina (2019), and no
-  modern Electron ships a 32-bit macOS build.
-* **Linux** ia32 support was dropped by Electron after v4. There is no binary to
-  package.
-
-Asking electron-builder for either produces a download failure, not a smaller
-app.
+The [pinned Electron release](https://github.com/electron/electron/releases/tag/v44.7.0)
+has no 32-bit binaries. Requesting `win32-ia32` fails the Windows job before
+the 64-bit installers can be uploaded.
 
 ## Free macOS signing and installation
 
@@ -55,7 +47,7 @@ Ad-hoc signing verifies code integrity; it does not establish publisher identity
 
 1. Commit and push the local workflow, signing script, package.json, package-lock.json, and documentation changes to the repository.
 2. Run a manual build through **Actions → Desktop build → Run workflow**; no signing parameters or Apple secrets are required.
-3. The macOS job uses the custom `mac.sign` hook in pinned electron-builder 25.1.8 to call `@electron/osx-sign`, signs with identity `-`, retains the JIT entitlements and Hardened Runtime required by Electron, and disables timestamps and notarization.
+3. Set `mac.identity` to `"-"` explicitly. With certificate discovery disabled, electron-builder 26.15.3 otherwise skips the `mac.sign` hook. The hook calls `@electron/osx-sign`, retains JIT entitlements and Hardened Runtime, and disables timestamps and notarization.
 4. Before uploading, run `codesign --verify --deep --strict` on the x64 and arm64 `.app` bundles and confirm that the signature is `adhoc` and the Identifier is `rs.hcr.simulator`. If verification fails, do not upload that platform's installers.
 5. After verifying the artifacts, publish a new tag using the version steps above. Tag builds follow the same free signing process.
 

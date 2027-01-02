@@ -15,6 +15,10 @@ export class HttpChallengeProvider implements ChallengeProvider {
   constructor(private readonly client: ApiClient) {}
 
   async getOpenStage(): Promise<Challenge> {
+    // An arm's Wi-Fi hotspot can look online while having no Internet route.
+    if (globalThis.window?.hcrApp?.available || globalThis.navigator?.onLine === false) {
+      return openStage();
+    }
     try {
       return openStage(await this.client.get('/api/v1/open-stage'));
     } catch (error) {

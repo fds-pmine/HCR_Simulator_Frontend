@@ -541,13 +541,23 @@ POST /api/simulations
 
 ### Open Stage (0.5.0)
 
-The fifth menu entry opens an empty, simulation-only Servo Angles workspace. Only this
+The fifth menu entry opens an empty Servo Angles workspace. Only this
 explicit engine mode omits the head, hair, contact sphere and head constraint. A challenge
 ID cannot disable collision detection. Run, Test, Step and Reset work locally without a
-score, session, match, research submission or physical ARM dock.
+score, session, match or research submission.
 
-`GET /api/v1/open-stage` returns `{ version: 1, robotConfig }` outside the challenge
-catalog. Use the bundled profile offline, on 404 or on a retryable request failure.
+Only Electron exposes the ARM dock. Connect reads health and five angles; loading code
+and previewing never move hardware. Send to ARM uses the bundled standard Servo
+configuration, including normal speeds, limits and full program preflight. Every
+connection starts with the head model present. Only the Open Stage dock allows
+the operator to select an empty physical workspace, which omits just the virtual
+head constraint. This selection cannot come from a profile, pasted code or a
+challenge ID. A rejected plan sends no commands, including Home.
+
+Desktop builds and already-loaded offline tabs use the bundled profile immediately
+without contacting the backend. Online web builds request `GET /api/v1/open-stage`,
+which returns `{ version: 1, robotConfig }` outside the challenge catalog.
+Use the bundled profile on 404 or on a retryable request failure.
 Reject invalid profiles. X/Y/Z/B/E start at 90/90/90/90/50°, with preview speeds of
 120/90/120/150/95° per second before the usual playback multiplier.
 
@@ -791,6 +801,8 @@ V4 has replaced V3's fixed Cartesian tube, per-cell pause-safe checkpoints, `1.2
 
 ## macOS desktop distribution signing (2026-10-07)
 
+- Desktop installers target x64 and arm64 on Windows, macOS and Linux. Electron 44.7.0 has no Windows ia32 binary.
+- Set `mac.identity` to `"-"` so electron-builder 26 resolves an ad-hoc identity before invoking the signing hook.
 - GitHub Actions tag and manual builds use free ad-hoc signing, requiring no paid developer account, Apple certificates, or Actions secrets; the manual workflow uploads artifacts only and does not publish a Release.
 - Use electron-builder's custom signing hook to fully sign the main application and nested Electron components; retain Hardened Runtime and Electron entitlements, and disable notarization and signing timestamps. The current security fix pins 26.15.3; full signatures and application identifiers for both architectures must be verified before upload.
 - The macOS configuration includes `NSLocalNetworkUsageDescription`. On first launch, users may need to allow the application manually in Privacy & Security and separately grant Local Network permission; ad-hoc signing provides neither a Developer ID identity nor Apple notarization, and permission-identity stability after upgrades is not guaranteed.
