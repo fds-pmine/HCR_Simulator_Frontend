@@ -54,6 +54,7 @@ describe('ArmDock safety', () => {
     await screen.findByDisplayValue('192.168.4.1');
     fireEvent.click(screen.getByRole('button', { name: 'Connect' }));
     await screen.findByText(/ARM CONNECTED/);
+    expect(screen.queryByRole('checkbox')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(message);
     expect(run).not.toHaveBeenCalled();

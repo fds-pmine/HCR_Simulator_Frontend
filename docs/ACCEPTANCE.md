@@ -16,6 +16,7 @@
 
 - [x] Open an empty five-axis scene without a head, hair, score or match submission. Browser builds have no ARM dock.
 - [x] Verify Electron against a loopback gateway: Connect and preview are read-only, Send uses standard timing and collision checks, and Home and Stop work.
+- [x] Check that an empty fixture still rejects invalid angles and unsupported axes.
 - [ ] On a physical arm, connect from Open Stage, verify all five readings, and check Home, Send and Stop.
 - [x] Copy and load a program in Chromium and paste with Ctrl+V in Electron. Loading stays idle; invalid code preserves blocks.
 - [x] Round-trip fractional angles, waits and nested repeats. Reject out-of-range commands and expansions above 500.
@@ -126,7 +127,7 @@ Phase exit: P1 delivers only contracts and failure tests; it does not enable HTT
 - [x] Before upload, applications for both architectures must pass complete signature, ad-hoc type, and application-identifier checks.
 - [x] Document first-open approval, local-network permission, and optional local re-signing steps, explaining that ad-hoc signing provides no Apple notarization and permission identity may change with updates.
 - [x] Locally validate workflow YAML, Bash, the custom hook, entitlements plist, and configuration schema. The actual arm64 package passes complete signature and Electron executable Node-mode startup checks. The user re-signing command preserves JIT/framework-loading permissions and passes the same checks. Packaging validation used local Electron 33.4.11; the GitHub download flow and x64 installer were not verified.
-- [ ] Run the manual desktop workflow on GitHub. Confirm both Mac bundles are signed before archiving and Windows packages x64 and arm64 without requesting ia32.
+- [x] Manual desktop run 53226580335 signed both Mac bundles before archiving and packaged Windows x64 and arm64 without requesting ia32.
 - [ ] Install the new build, grant Local Network permission, and retry Connect in the ARM panel. Signature checks are not evidence that a connection failure has been fixed.
 
 ## Audit security remediation (2026-10-13)

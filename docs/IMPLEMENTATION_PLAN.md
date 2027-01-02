@@ -71,6 +71,7 @@ Directories may be adjusted slightly without breaking module boundaries; do not 
 - [x] Use the bundled profile directly on desktop and in offline tabs so startup never waits for the API there.
 - [x] Open an empty Servo Angles workspace in an explicit unscored engine mode.
 - [x] Use the Electron ARM dock for explicit hardware control with standard Servo preflight and timing.
+- [x] Model an empty physical workspace only when selected in the connected Open Stage dock; reset the fixture on reconnect.
 - [x] Round-trip compact text through Blockly, validating the expanded program before execution.
 - [x] Lighten the haircut contact sphere and outline its radius independently of collision checks.
 
@@ -573,7 +574,7 @@ the rest, and is not done here.
 - [x] Check complete signatures, ad-hoc type, and application identity for x64 and arm64 before upload.
 - [x] Add a local-network usage description and document first launch, Local Network permission, and ad-hoc permission-identity limitations.
 - [x] Validate the configuration schema, workflow YAML/Bash, signing script, and entitlements plist locally; successfully package the arm64 application with local Electron 33.4.11 and pass checks for complete signing, usage description, Electron executable startup in Node mode, and the same checks after local re-signing.
-- [ ] Run the free-signing manual build on GitHub and verify the new installers for both architectures. Current work changes repository configuration only, with no deployment or release.
+- [x] Verify both application signatures and installer builds in GitHub Actions run 53226580335.
 
 ### Audit security remediation and code quality plan (2026-10-13)
 

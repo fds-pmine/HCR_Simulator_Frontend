@@ -63,7 +63,7 @@ const ARM_STEP_BUDGET = 512;
 type Link =
   | { state: 'unknown' }
   | { state: 'checking' }
-  | { state: 'ok'; runtime: string }
+  | { state: 'ok'; runtime: string; emptyStage: boolean }
   | { state: 'failed' };
 
 /**
@@ -149,7 +149,7 @@ export function ArmDock({ openStage, challenge, mode, compile, cutterPlan }: Arm
       const health = await armCall((bridge) => bridge.check());
       const angles = await armCall((bridge) => bridge.readAngles());
       setHardwareAngles(angles);
-      setLink({ state: 'ok', runtime: health.runtime });
+      setLink({ state: 'ok', runtime: health.runtime, emptyStage: false });
     });
 
   /**
@@ -244,8 +244,12 @@ export function ArmDock({ openStage, challenge, mode, compile, cutterPlan }: Arm
       if (!compiled) {
         return;
       }
-      // The faster, head-free stage profile is for preview only.
-      const plan = buildArmPlan(openStage ? defaultChallengeDefinition : challenge, compiled.runtimeCommands);
+      // Hardware timing stays local; only the operator can select an empty fixture.
+      const plan = buildArmPlan(
+        openStage ? defaultChallengeDefinition : challenge,
+        compiled.runtimeCommands,
+        openStage && connected && link.emptyStage ? 'empty-stage' : 'head',
+      );
       setUnsupported(plan.unsupported);
       if (plan.unsupported.length > 0) {
         setError('This program uses joints the physical arm cannot perform. Nothing was sent.');
@@ -347,6 +351,20 @@ export function ArmDock({ openStage, challenge, mode, compile, cutterPlan }: Arm
                   {formatHardwareAngles(hardwareAngles, t('servoAngles'), t('notPlanned'))}
                 </p>
               ) : null}
+              {openStage && (
+                <label className="arm-dock__status">
+                  <input
+                    type="checkbox"
+                    disabled={locked}
+                    checked={link.emptyStage}
+                    onChange={(event) => {
+                      setLink({ ...link, emptyStage: event.target.checked });
+                      setError(undefined);
+                    }}
+                  />
+                  {t('armEmptyStage')}
+                </label>
+              )}
             </>
           ) : null}
 

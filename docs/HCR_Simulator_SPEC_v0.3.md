@@ -548,8 +548,11 @@ score, session, match or research submission.
 
 Only Electron exposes the ARM dock. Connect reads health and five angles; loading code
 and previewing never move hardware. Send to ARM uses the bundled standard Servo
-configuration, including normal speeds, limits and full head-collision preflight.
-The stage profile controls preview only. A rejected plan sends no commands, including Home.
+configuration, including normal speeds, limits and full program preflight. Every
+connection starts with the head model present. Only the Open Stage dock allows
+the operator to select an empty physical workspace, which omits just the virtual
+head constraint. This selection cannot come from a profile, pasted code or a
+challenge ID. A rejected plan sends no commands, including Home.
 
 Desktop builds and already-loaded offline tabs use the bundled profile immediately
 without contacting the backend. Online web builds request `GET /api/v1/open-stage`,
