@@ -791,6 +791,8 @@ V4 has replaced V3's fixed Cartesian tube, per-cell pause-safe checkpoints, `1.2
 
 ## macOS desktop distribution signing (2026-10-07)
 
+- Desktop installers target x64 and arm64 on Windows, macOS and Linux. Electron 44.7.0 has no Windows ia32 binary.
+- Set `mac.identity` to `"-"` so electron-builder 26 resolves an ad-hoc identity before invoking the signing hook.
 - GitHub Actions tag and manual builds use free ad-hoc signing, requiring no paid developer account, Apple certificates, or Actions secrets; the manual workflow uploads artifacts only and does not publish a Release.
 - Use electron-builder's custom signing hook to fully sign the main application and nested Electron components; retain Hardened Runtime and Electron entitlements, and disable notarization and signing timestamps. The current security fix pins 26.15.3; full signatures and application identifiers for both architectures must be verified before upload.
 - The macOS configuration includes `NSLocalNetworkUsageDescription`. On first launch, users may need to allow the application manually in Privacy & Security and separately grant Local Network permission; ad-hoc signing provides neither a Developer ID identity nor Apple notarization, and permission-identity stability after upgrades is not guaranteed.

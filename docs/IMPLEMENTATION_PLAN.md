@@ -565,6 +565,7 @@ the rest, and is not done here.
 
 ### macOS Free Ad-Hoc Signing CI, 2026-10-07
 
+- [x] For Electron 44.7.0, target only x64 and arm64 on Windows and select the ad-hoc macOS identity explicitly for electron-builder 26.15.3.
 - [x] Switch macOS tag and manual builds to free ad-hoc signing, removing Apple credential requirements and paid notarization.
 - [x] Add a custom signing hook for electron-builder 25.1.8, retaining Electron entitlements and Hardened Runtime; provide a command for local user re-signing.
 - [x] Check complete signatures, ad-hoc type, and application identity for x64 and arm64 before upload.

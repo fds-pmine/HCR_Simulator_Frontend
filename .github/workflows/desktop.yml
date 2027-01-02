@@ -54,8 +54,7 @@ jobs:
             # binaries since Catalina.
           - os: windows-latest
             label: windows
-            # nsis for x64, ia32 and arm64. Windows is the only platform where
-            # 32-bit is still a real target.
+            # NSIS for x64 and arm64. Electron 44 does not ship win32-ia32.
           - os: ubuntu-latest
             label: linux
             # AppImage, deb and rpm, x64 and arm64. No ia32: Electron dropped
