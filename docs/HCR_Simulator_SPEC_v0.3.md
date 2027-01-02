@@ -541,10 +541,15 @@ POST /api/simulations
 
 ### Open Stage (0.5.0)
 
-The fifth menu entry opens an empty, simulation-only Servo Angles workspace. Only this
+The fifth menu entry opens an empty Servo Angles workspace. Only this
 explicit engine mode omits the head, hair, contact sphere and head constraint. A challenge
 ID cannot disable collision detection. Run, Test, Step and Reset work locally without a
-score, session, match, research submission or physical ARM dock.
+score, session, match or research submission.
+
+Only Electron exposes the ARM dock. Connect reads health and five angles; loading code
+and previewing never move hardware. Send to ARM uses the bundled standard Servo
+configuration, including normal speeds, limits and full head-collision preflight.
+The stage profile controls preview only. A rejected plan sends no commands, including Home.
 
 `GET /api/v1/open-stage` returns `{ version: 1, robotConfig }` outside the challenge
 catalog. Use the bundled profile offline, on 404 or on a retryable request failure.

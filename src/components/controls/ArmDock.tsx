@@ -9,6 +9,7 @@ import {
   TriangleAlert,
 } from 'lucide-react';
 import type { Challenge } from '../../types/domain';
+import { defaultChallengeDefinition } from '../../data/challenges/defaultChallenge';
 import type { CompiledProgram } from '../../features/blockly/programTypes';
 import type { ProgrammingMode } from '../../features/blockly/programmingMode';
 import type {
@@ -33,6 +34,7 @@ import { useLocalization } from '../../features/preferences/localization';
 import { hcrBlockCopy } from '../../features/blockly/blocklyLocalization';
 
 interface ArmDockProps {
+  openStage?: boolean;
   challenge: Challenge;
   /** Which editor wrote the program the dock should send. */
   mode: ProgrammingMode;
@@ -71,7 +73,7 @@ type Link =
  * device from an HTTPS page, so there is nothing here to degrade gracefully
  * into — the whole dock is absent rather than present and broken.
  */
-export function ArmDock({ challenge, mode, compile, cutterPlan }: ArmDockProps) {
+export function ArmDock({ openStage, challenge, mode, compile, cutterPlan }: ArmDockProps) {
   const { t, locale } = useLocalization();
   const blockCopy = hcrBlockCopy(locale);
   const [open, setOpen] = useState(false);
@@ -242,7 +244,8 @@ export function ArmDock({ challenge, mode, compile, cutterPlan }: ArmDockProps) 
       if (!compiled) {
         return;
       }
-      const plan = buildArmPlan(challenge, compiled.runtimeCommands);
+      // The faster, head-free stage profile is for preview only.
+      const plan = buildArmPlan(openStage ? defaultChallengeDefinition : challenge, compiled.runtimeCommands);
       setUnsupported(plan.unsupported);
       if (plan.unsupported.length > 0) {
         setError('This program uses joints the physical arm cannot perform. Nothing was sent.');
@@ -355,7 +358,7 @@ export function ArmDock({ challenge, mode, compile, cutterPlan }: ArmDockProps) 
               disabled={locked || !connected}
             >
               {running ? <LoaderCircle className="spin" size={14} /> : <Cable size={14} />}
-              {t('submit')}
+              {t(openStage ? 'armSend' : 'submit')}
             </button>
             <button
               type="button"

@@ -14,7 +14,9 @@
 
 ## Open Stage (0.5.0)
 
-- [x] Open an empty five-axis scene without a head, hair, score, submission controls or ARM dock.
+- [x] Open an empty five-axis scene without a head, hair, score or match submission. Browser builds have no ARM dock.
+- [x] Verify Electron against a loopback gateway: Connect and preview are read-only, Send uses standard timing and collision checks, and Home and Stop work.
+- [ ] On a physical arm, connect from Open Stage, verify all five readings, and check Home, Send and Stop.
 - [x] Copy and load a program in Chromium and paste with Ctrl+V in Electron. Loading stays idle; invalid code preserves blocks.
 - [x] Round-trip fractional angles, waits and nested repeats. Reject out-of-range commands and expansions above 500.
 - [x] Verify the live and bundled profiles agree, and stage playback sends no program or score.

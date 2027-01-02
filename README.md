@@ -71,8 +71,14 @@ Choose **Load blocks**, then **Run**. `W200` waits 200 ms; `R2{…}` repeats twi
 Open the dialog again to edit or copy the program before leaving. If clipboard access is
 unavailable, use Ctrl/⌘+C or Ctrl/⌘+V in the text box.
 
-The stage runs locally without a head, haircut scores, submissions, research events or
-physical arm controls. Online builds request only the arm profile from `GET /api/v1/open-stage`.
+The stage preview runs locally without a head, haircut scores, submissions or research
+events. Online builds request the preview profile from `GET /api/v1/open-stage`.
+
+In the **desktop app**, open **ARM**, save the device's IPv4 address or `.local` name,
+then choose **Connect** to read all five angles. Loading code, Test and Run only affect
+the preview. **Send to ARM** checks the entire program against the standard desktop
+limits and head clearance before starting at Home. A motion that passes through the
+virtual head in preview can therefore be refused on hardware. The browser has no ARM dock.
 
 **Solo Practice** is an untimed workbench. It asks which editor before it starts, because a session
 measures one of them and cannot change halfway; finish one and you can start another in the other editor.

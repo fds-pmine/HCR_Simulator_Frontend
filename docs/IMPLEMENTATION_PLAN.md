@@ -68,7 +68,8 @@ Directories may be adjusted slightly without breaking module boundaries; do not 
 ### Open Stage — 0.5.0
 
 - [x] Serve the five-axis preview profile through the challenge provider with a bundled fallback.
-- [x] Open an empty Servo Angles workspace in an explicit unscored engine mode, without the ARM dock.
+- [x] Open an empty Servo Angles workspace in an explicit unscored engine mode.
+- [x] Use the Electron ARM dock for explicit hardware control with standard Servo preflight and timing.
 - [x] Round-trip compact text through Blockly, validating the expanded program before execution.
 - [x] Lighten the haircut contact sphere and outline its radius independently of collision checks.
 

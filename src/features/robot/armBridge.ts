@@ -168,7 +168,7 @@ const START_POSE_SETTLE_MS = 1500;
  * is commanded open at 50°. Challenge and Reset use the same pose.
  */
 export function buildArmPlan(
-  challenge: Challenge,
+  challenge: Pick<Challenge, 'robotConfig' | 'voxelConfig'>,
   commands: readonly RobotCommand[],
 ): ArmPlan {
   const joints = new Map(

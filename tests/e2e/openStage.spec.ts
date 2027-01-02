@@ -39,3 +39,46 @@ test('Open Stage edits code locally and preserves blocks on failed imports', asy
   await expect(page.getByTestId('executed-command-count')).toHaveText('8');
   expect(posts).toEqual([]);
 });
+
+test('desktop Open Stage connects without moving and sends only checked programs at hardware speed', async ({ page }) => {
+  const runs: unknown[] = [];
+  await page.exposeFunction('recordRun', (steps: unknown) => runs.push(steps));
+  await page.addInitScript(() => {
+    Object.assign(window, { hcrArm: {
+      available: true,
+      getAddress: async () => ({ ok: true, value: 'arm.local' }),
+      onProgress: () => () => {},
+      check: async () => ({ ok: true, value: { runtime: 'test' } }),
+      readAngles: async () => ({ ok: true, value: { X: 90, Y: 90, Z: 90, B: 90, E: 50 } }),
+      run: async (steps: unknown) => {
+        await (window as Window & { recordRun: (steps: unknown) => Promise<void> }).recordRun(steps);
+        return { ok: true, value: { aborted: false } };
+      },
+    } });
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: /Open Stage/ }).click();
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await button('ARM').click();
+  const send = button('Send to ARM');
+  await expect(send).toBeDisabled();
+  await button('Connect').click();
+  await expect(page.locator('.arm-dock')).toContainText('E 50.0°');
+  await button('Copy / paste code').click();
+  await page.getByRole('dialog').getByRole('textbox').fill('Y78 Z70 B76 X120');
+  await button('Load blocks').click();
+  await page.getByTestId('test-button').click();
+  await expect(page.getByTestId('simulation-status')).toHaveText('Completed');
+  await send.click();
+  await expect(page.locator('.arm-dock [role="alert"]')).toContainText('would contact the head');
+  expect(runs).toEqual([]);
+  await button('Copy / paste code').click();
+  await page.getByRole('dialog').getByRole('textbox').fill('X120 E80');
+  await button('Replace blocks').click();
+  await send.click();
+  await expect.poll(() => runs).toEqual([[
+    { type: 'home', durationMs: 1500 },
+    { type: 'move', axis: 'X', value: 120, durationMs: 500 },
+    { type: 'move', axis: 'E', value: 80, durationMs: 500 },
+  ]]);
+});
