@@ -20,6 +20,7 @@
 - [x] Copy and load a program in Chromium and paste with Ctrl+V in Electron. Loading stays idle; invalid code preserves blocks.
 - [x] Round-trip fractional angles, waits and nested repeats. Reject out-of-range commands and expansions above 500.
 - [x] Verify the live and bundled profiles agree, and stage playback sends no program or score.
+- [x] Verify that desktop and already-loaded offline tabs open the stage without a backend request.
 - [x] Verify the same motion stops on head contact in a scored engine. Check that the haircut contact outline leaves the jaws visible.
 
 ## Cutter Grid Phase 0 gates

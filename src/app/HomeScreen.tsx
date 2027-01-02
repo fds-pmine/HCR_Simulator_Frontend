@@ -121,7 +121,7 @@ export function HomeScreen({
           <span className="mode-card__icon"><Box size={22} /></span>
           <strong>{t('openStage')}</strong>
           <span className="mode-card__body">{t('stageBody')}</span>
-          <span className="mode-card__go">{t('start')}</span>
+          <span className="mode-card__go">{t(window.hcrApp?.available ? 'startOffline' : 'start')}</span>
         </button>
       </div>
 

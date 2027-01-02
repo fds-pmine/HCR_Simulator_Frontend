@@ -68,6 +68,7 @@ Directories may be adjusted slightly without breaking module boundaries; do not 
 ### Open Stage — 0.5.0
 
 - [x] Serve the five-axis preview profile through the challenge provider with a bundled fallback.
+- [x] Use the bundled profile directly on desktop and in offline tabs so startup never waits for the API there.
 - [x] Open an empty Servo Angles workspace in an explicit unscored engine mode.
 - [x] Use the Electron ARM dock for explicit hardware control with standard Servo preflight and timing.
 - [x] Round-trip compact text through Blockly, validating the expanded program before execution.

@@ -72,7 +72,9 @@ Open the dialog again to edit or copy the program before leaving. If clipboard a
 unavailable, use Ctrl/⌘+C or Ctrl/⌘+V in the text box.
 
 The stage preview runs locally without a head, haircut scores, submissions or research
-events. Online builds request the preview profile from `GET /api/v1/open-stage`.
+events. The installed desktop app opens **Start offline** using its bundled profile,
+even when connected only to the arm's Wi-Fi hotspot. No Internet connection is needed.
+The web app must be loaded first; it uses the bundled profile when the tab is offline.
 
 In the **desktop app**, open **ARM**, save the device's IPv4 address or `.local` name,
 then choose **Connect** to read all five angles. Loading code, Test and Run only affect

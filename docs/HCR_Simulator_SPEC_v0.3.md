@@ -551,8 +551,10 @@ and previewing never move hardware. Send to ARM uses the bundled standard Servo
 configuration, including normal speeds, limits and full head-collision preflight.
 The stage profile controls preview only. A rejected plan sends no commands, including Home.
 
-`GET /api/v1/open-stage` returns `{ version: 1, robotConfig }` outside the challenge
-catalog. Use the bundled profile offline, on 404 or on a retryable request failure.
+Desktop builds and already-loaded offline tabs use the bundled profile immediately
+without contacting the backend. Online web builds request `GET /api/v1/open-stage`,
+which returns `{ version: 1, robotConfig }` outside the challenge catalog.
+Use the bundled profile on 404 or on a retryable request failure.
 Reject invalid profiles. X/Y/Z/B/E start at 90/90/90/90/50°, with preview speeds of
 120/90/120/150/95° per second before the usual playback multiplier.
 

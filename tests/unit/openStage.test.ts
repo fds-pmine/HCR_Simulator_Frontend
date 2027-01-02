@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { compileWorkspace } from '../../src/features/blockly/programCompiler';
 import { createHeadlessWorkspaceForMode } from '../../src/features/blockly/workspaceFactory';
 import { stageCode, stageWorkspace } from '../../src/features/blockly/stageCode';
@@ -49,6 +49,21 @@ describe('Open Stage', () => {
     const scored = new SimulationEngine(stage, new LocalScoreProvider());
     await runHeadless(scored, program);
     expect(scored.getSnapshot().errorMessage).toMatch(/contact the head/);
+  });
+
+  it('opens immediately without an API request on desktop or in an offline tab', async () => {
+    const fetchImpl = vi.fn<typeof fetch>();
+    const provider = new HttpChallengeProvider(new ApiClient({ baseUrl: 'https://example.org', fetchImpl }));
+    try {
+      vi.stubGlobal('hcrApp', { available: true });
+      await expect(provider.getOpenStage()).resolves.toEqual(stage);
+      vi.stubGlobal('hcrApp', undefined);
+      vi.stubGlobal('navigator', { onLine: false });
+      await expect(provider.getOpenStage()).resolves.toEqual(stage);
+      expect(fetchImpl).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('falls back on older servers but rejects invalid profiles', async () => {
